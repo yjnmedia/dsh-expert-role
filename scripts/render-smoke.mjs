@@ -284,23 +284,24 @@ for (const [name, seq] of tabs) {
 
 // 会话动态：按大类分组，能看到每一轮的摘要与工具次数
 {
+  // 默认层：待办 + 库外 + 要你看；逐轮记录收起，只留一行概要。
   drive = { seq: tabs[2][1], i: 0 }
   collected = []
   walk({ type: page, props: {} }, collected)
   const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
-  if (!text.includes('06 终端与场景')) throw new Error('会话动态没有按大类分组')
-  if (!text.includes('我负责终端与场景这一类')) throw new Error('会话动态没有显示这一轮说了什么')
-  if (!text.includes('320 字 · 用了 3 次工具')) throw new Error('会话动态没有显示字数与工具次数')
+  if (!text.includes('件等你点头')) throw new Error('记录页顶部没有待办条')
   if (!text.includes('要你看')) throw new Error('会话动态没有「要你看」分组')
   if (!text.includes('要花额度')) throw new Error('「要你看」没标出原因')
-  if (!text.includes('件等你点头')) throw new Error('记录页顶部没有待办条')
   if (!text.includes('照这个补')) throw new Error('「要你看」行没有「照这个补」按钮')
   if (!text.includes('先不管')) throw new Error('「要你看」行没有「先不管」按钮')
   if (!text.includes('1. 补 D:')) throw new Error('「要你看」没有把建议清单列出来')
-  if (!text.includes('格式不合格')) throw new Error('格式不合格的回话没有被标出来')
   if (!text.includes('写到库外的资料')) throw new Error('会话日志没有列出库外资料')
   if (!text.includes('插件审核清单.md')) throw new Error('库外资料没有列出文件名')
   if (!text.includes('会话建议')) throw new Error('没有把会话自己的判断显示出来')
+  if (!text.includes('全部记录（')) throw new Error('没有「全部记录」这一行概要')
+  if (text.includes('06 终端与场景')) throw new Error('逐轮记录默认应该收起，不该直接铺开')
+  const clientSrc = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
+  if (clientSrc.includes('openSessionById(entry.session)')) throw new Error('日志行还在跳会话')
   drive = null
 }
 
