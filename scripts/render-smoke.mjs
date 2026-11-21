@@ -332,6 +332,18 @@ for (const [name, seq] of tabs) {
   if (!text.includes('← 回到动态')) throw new Error('证据页没有返回入口')
   if (!text.includes('06 终端与场景')) throw new Error('证据页没有按大类分组')
   if (!text.includes('320 字 · 用了 3 次工具')) throw new Error('证据页没有显示字数与工具次数')
+
+// 自检明细：每条都要给处理办法，且不截断
+{
+  drive = { seq: seqFor('records', experts, null, '', 'evidence', 'audit'), i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).join('\n')
+  if (!text.includes('共 2 条，全部列在这里')) throw new Error('自检明细没有把全部条数列出来')
+  if (!text.includes('让它去查')) throw new Error('自检明细的每条都没有「让它去查」')
+  if (!text.includes('跨了两类')) throw new Error('自检明细没有给出跨专家的处理建议')
+  drive = null
+}
   drive = null
 }
 
