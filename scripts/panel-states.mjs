@@ -37,6 +37,8 @@ export const STATE_NAMES = [
   'taxonomy',
   'gapRuns',
   'sessionLog',
+  'plans',
+  'planPending',
   'outside',
   'modelState',
   'modelBusy',

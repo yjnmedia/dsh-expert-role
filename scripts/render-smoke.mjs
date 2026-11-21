@@ -260,6 +260,8 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOver
       },
     },
     sessionLog: logOverride || sessionLogFixture,
+    plans: {},
+    planPending: {},
     outside: outsideFixture,
   })
 }
