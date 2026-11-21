@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const pkgRoot = path.resolve(here, '..')
 
-const TABS = ['概况', '资料', '调用记录', '设置', '自检', '会话动态', '空库', '大类']
+const TABS = ['专家·概览', '专家·一位', '动态·总览', '动态·证据', '动态·调用记录', '动态·自检', '设置·检索与调度', '空库']
 
 function argOf(argv, name, fallback) {
   const i = argv.indexOf(name)
@@ -162,6 +162,7 @@ async function cmdSearch(argv) {
 async function cmdPanel(argv) {
   const tab = argOf(argv, '--tab', '概况')
   const shot = argOf(argv, '--shot', '')
+  const height = Number(argOf(argv, '--height', '700')) || 700
   const index = TABS.indexOf(tab)
   if (index < 0) {
     console.error('没有这个页签：' + tab + '（可选：' + TABS.join(' / ') + '）')
@@ -184,7 +185,7 @@ async function cmdPanel(argv) {
       console.error('没找到 Chrome，只能给你 HTML。')
       process.exit(0)
     }
-    execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2', '--window-size=820,700', '--screenshot=' + path.resolve(out), 'file:///' + htmlFile.replace(/\\/g, '/')], { stdio: 'ignore' })
+    execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2', '--window-size=820,' + height, '--screenshot=' + path.resolve(out), 'file:///' + htmlFile.replace(/\\/g, '/')], { stdio: 'ignore' })
     console.log('截图：' + path.resolve(out))
   }
 }

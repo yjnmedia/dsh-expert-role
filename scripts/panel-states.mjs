@@ -11,6 +11,7 @@ export const STATE_NAMES = [
   'audit',
   'tab',
   'sub',
+  'evidenceTab',
   'cat',
   'error',
   'mode',

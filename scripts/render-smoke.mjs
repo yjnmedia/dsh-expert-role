@@ -207,7 +207,7 @@ const dataDirFixture = {
 
 // useState 顺序的唯一事实来源在 scripts/panel-states.mjs；
 // 这里只给每个状态一个值。插队少登记会在 test/panel-states.test.js 里报错。
-function seqFor(tab, expertsList, openId, catOverride, subOverride) {
+function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOverride) {
   return buildSeq({
     experts: expertsList,
     open: openId || null,
@@ -218,6 +218,7 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride) {
     audit,
     tab,
     sub: subOverride || '',
+    evidenceTab: evidenceOverride || 'sessionLog',
     modelState: { installed: false, dir: 'D:\\experts-demo\\models\\bge-small-zh', source: 'none', job: { status: 'idle' } },
     modelBusy: false,
     cat: catOverride !== undefined ? catOverride : (tab === 'experts' ? '工程与交付' : ''),
@@ -247,6 +248,9 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride) {
       ['demo-expert\u0000按钮位置与行尾距离']: {
         status: 'queued', position: 2, sessionId: 'session-expert-cat-02', startedAt: iso(60e3),
       },
+      ['demo-expert\u0000正文行高与字号怎么配']: {
+        status: 'done', expert: 'demo-expert', sessionId: 'session-expert-cat-03', startedAt: iso(600e3), endedAt: iso(300e3), added: 2, registered: true, topic: '正文行高与字号怎么配',
+      },
     },
     sessionLog: sessionLogFixture,
     outside: outsideFixture,
@@ -256,9 +260,10 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride) {
 const tabs = [
   ['专家·概览', seqFor('experts', experts, null, '')],
   ['专家·一位', seqFor('experts', experts, 'demo-expert')],
-  ['记录·会话动态', seqFor('records', experts, null, '', 'sessionLog')],
-  ['记录·调用记录', seqFor('records', experts, null, '', 'trace')],
-  ['记录·自检', seqFor('records', experts, null, '', 'audit')],
+  ['动态·总览', seqFor('records', experts, null, '')],
+  ['动态·证据', seqFor('records', experts, null, '', 'evidence', 'sessionLog')],
+  ['动态·调用记录', seqFor('records', experts, null, '', 'evidence', 'trace')],
+  ['动态·自检', seqFor('records', experts, null, '', 'evidence', 'audit')],
   ['设置·检索与调度', seqFor('settings', experts, null, '', 'retrieval')],
   ['空库', seqFor('experts', [], null, '')],
 ]
@@ -282,26 +287,39 @@ for (const [name, seq] of tabs) {
   drive = null
 }
 
-// 会话动态：按大类分组，能看到每一轮的摘要与工具次数
+// 动态页：一级就把「等你点头 / 出错了 / 刚补完」摊开；证据进二级
 {
-  // 默认层：待办 + 库外 + 要你看；逐轮记录收起，只留一行概要。
   drive = { seq: tabs[2][1], i: 0 }
   collected = []
   walk({ type: page, props: {} }, collected)
   const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
-  if (!text.includes('件等你点头')) throw new Error('记录页顶部没有待办条')
-  if (!text.includes('要你看')) throw new Error('会话动态没有「要你看」分组')
-  if (!text.includes('要花额度')) throw new Error('「要你看」没标出原因')
-  if (!text.includes('照这个补')) throw new Error('「要你看」行没有「照这个补」按钮')
-  if (!text.includes('先不管')) throw new Error('「要你看」行没有「先不管」按钮')
-  if (!text.includes('1. 补 D:')) throw new Error('「要你看」没有把建议清单列出来')
-  if (!text.includes('写到库外的资料')) throw new Error('会话日志没有列出库外资料')
+  if (!text.includes('动态')) throw new Error('一级标签没有改成「动态」')
+  if (!text.includes('等你点头')) throw new Error('动态页第一块不是「等你点头」')
+  if (!text.includes('出错了')) throw new Error('动态页缺少「出错了」')
+  if (!text.includes('刚补完')) throw new Error('动态页缺少「刚补完」')
+  if (!text.includes('补了 2 份')) throw new Error('「刚补完」没有显示补了几份')
+  if (!text.includes('检索有问题')) throw new Error('「出错了」没有把检索异常列出来')
+  if (!text.includes('照这个补')) throw new Error('待办行没有「照这个补」')
+  if (!text.includes('先不管')) throw new Error('待办行没有「先不管」')
+  if (!text.includes('1. 补 D:')) throw new Error('待办没有把建议清单列出来')
+  if (!text.includes('写到库外的资料')) throw new Error('待办没有列出库外资料')
   if (!text.includes('插件审核清单.md')) throw new Error('库外资料没有列出文件名')
-  if (!text.includes('会话建议')) throw new Error('没有把会话自己的判断显示出来')
-  if (!text.includes('全部记录（')) throw new Error('没有「全部记录」这一行概要')
-  if (text.includes('06 终端与场景')) throw new Error('逐轮记录默认应该收起，不该直接铺开')
+  if (!text.includes('看证据（')) throw new Error('没有「看证据」入口')
+  if (text.includes('06 终端与场景')) throw new Error('逐轮记录不该出现在一级')
   const clientSrc = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   if (clientSrc.includes('openSessionById(entry.session)')) throw new Error('日志行还在跳会话')
+  drive = null
+}
+
+// 证据页：点进去才看到逐轮记录与工具次数
+{
+  drive = { seq: tabs[3][1], i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('← 回到动态')) throw new Error('证据页没有返回入口')
+  if (!text.includes('06 终端与场景')) throw new Error('证据页没有按大类分组')
+  if (!text.includes('320 字 · 用了 3 次工具')) throw new Error('证据页没有显示字数与工具次数')
   drive = null
 }
 
@@ -335,7 +353,7 @@ for (const [name, seq] of tabs) {
 
 // 调用记录必须按会话分组，并把「用到的专家」写出来
 {
-  drive = { seq: tabs[3][1], i: 0 }
+  drive = { seq: tabs[4][1], i: 0 }
   collected = []
   walk({ type: page, props: {} }, [])
   drive = null
@@ -353,7 +371,7 @@ for (const [name, seq] of tabs) {
   }
   // 自检页：必须给出「最近几天几次、几次可能有问题」与四类原因
   {
-    drive = { seq: tabs[4][1], i: 0 }
+    drive = { seq: tabs[5][1], i: 0 }
     collected = []
     walk({ type: page, props: {} }, [])
     drive = null
