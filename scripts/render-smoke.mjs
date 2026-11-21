@@ -186,7 +186,11 @@ const taxonomyFixture = [
 const sessionLogFixture = [
   { kind: 'category-turn', ts: '2026-11-19T04:20:00.000Z', session: 'session-expert-cat-06', cat: 6, chars: 320, tools: 3, text: '我负责终端与场景这一类，管阅读器、播放器和安卓挂机自动化三位。' },
   { kind: 'category-turn', ts: '2026-11-19T04:10:00.000Z', session: 'session-expert-cat-03', cat: 3, chars: 180, tools: 1, violations: ['missing-待办'], text: '界面与体验这一类今天没有新问题，库里答得上。' },
-  { kind: 'category-turn', ts: '2026-11-19T04:05:00.000Z', session: 'session-expert-cat-02', cat: 2, chars: 240, tools: 2, need: true, needKind: 'spend', advice: ['补 D:\\experts-demo\\03-界面与体验\\ui-design\\references\\control-height.md，写清 32/40 两种行高的取舍', '把这条结论补进 index.md 与 manifest'], reason: '要不要我去补两份资料，会花额度', text: '插件那两份资料缺口没补上。', candidates: ['D:/work/notes/插件审核清单.md'], guess: { expert: 'demo-expert', reason: '会话里提到了它', confident: true } },
+  { kind: 'category-turn', ts: '2026-11-19T04:05:00.000Z', session: 'session-expert-cat-02', cat: 2, chars: 240, tools: 2, need: true, needKind: 'spend', advice: ['补 D:\\experts-demo\\03-界面与体验\\ui-design\\references\\control-height.md，写清 32/40 两种行高的取舍', '把这条结论补进 index.md 与 manifest'], reason: '要不要我去补两份资料，会花额度', text: '插件那两份资料缺口没补上。' },
+]
+
+const outsideFixture = [
+  { file: 'D:/work/notes/插件审核清单.md', session: 'session-expert-cat-02', ts: '2026-11-19T04:05:00.000Z', guess: { expert: 'demo-expert', reason: '会话里提到了它', confident: true } },
 ]
 
 const dataDirFixture = {
@@ -244,6 +248,7 @@ function seqFor(tab, expertsList, openId, catOverride) {
       },
     },
     sessionLog: sessionLogFixture,
+    outside: outsideFixture,
   })
 }
 

@@ -4,6 +4,7 @@ import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { adviceOf, appendSessionLog, categoryIndexOf, pickCandidate, readSessionLog, textOfAssistant, watchCategorySessions } from '../lib/session-log.js'
+import { readOutsideWrites } from '../lib/outside-writes.js'
 
 test('只认这 8 个大类会话的 id', () => {
   assert.equal(categoryIndexOf('session-expert-cat-01'), 1)
@@ -51,10 +52,14 @@ test('一轮结束才落一条，且只收这 8 个会话', async () => {
     data: { message: { content: [{ type: 'text', text: '工程与交付这一轮查了两份资料。' }] } },
   })
   handlers['session/event']({ header: { id: 'session-expert-cat-02' } }, { type: 'tool/call', data: {} })
-  // 普通会话也要收（产出可能发生在任何会话里）
+  // 普通会话不进「会话动态」，但它写库外的 .md 要被单独记下来
   handlers['session/event']({ header: { id: 'session-other' } }, {
     type: 'assistant/message',
     data: { message: { content: [{ type: 'text', text: '普通会话也写了两份资料' }] } },
+  })
+  handlers['session/event']({ header: { id: 'session-other' } }, {
+    type: 'tool/call',
+    data: { name: 'write', arguments: JSON.stringify({ file_path: join(tmpdir(), 'outside-note.md') }) },
   })
   handlers['agent/turn-stopping']({ agent: { id: 'session-other' } })
   handlers['agent/turn-stopping']({ agent: { id: 'session-expert-cat-02' } })
@@ -62,13 +67,14 @@ test('一轮结束才落一条，且只收这 8 个会话', async () => {
   // 落盘是异步的，等一拍
   await new Promise((resolve) => setTimeout(resolve, 50))
   const entries = await readSessionLog(root, { limit: 10 })
-  assert.equal(entries.length, 2)
-  const category = entries.find((entry) => entry.cat === 2)
-  const other = entries.find((entry) => entry.cat === 0)
-  assert.equal(category.tools, 1)
-  assert.match(category.text, /工程与交付/)
-  assert.equal(other.scope, 'other')
-  assert.match(other.text, /普通会话也写了两份资料/)
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].cat, 2)
+  assert.equal(entries[0].tools, 1)
+  assert.match(entries[0].text, /工程与交付/)
+  const outside = await readOutsideWrites(root)
+  assert.equal(outside.length, 1)
+  assert.equal(outside[0].session, 'session-other')
+  assert.match(outside[0].file, /outside-note\.md$/)
 })
 
 test('只有工具、没有说话的一轮不落空记录', async () => {
