@@ -186,7 +186,7 @@ const taxonomyFixture = [
 const sessionLogFixture = [
   { kind: 'category-turn', ts: '2026-11-19T04:20:00.000Z', session: 'session-expert-cat-06', cat: 6, chars: 320, tools: 3, text: '我负责终端与场景这一类，管阅读器、播放器和安卓挂机自动化三位。' },
   { kind: 'category-turn', ts: '2026-11-19T04:10:00.000Z', session: 'session-expert-cat-03', cat: 3, chars: 180, tools: 1, text: '界面与体验这一类今天没有新问题，库里答得上。' },
-  { kind: 'category-turn', ts: '2026-11-19T04:05:00.000Z', session: 'session-expert-cat-02', cat: 2, chars: 240, tools: 2, need: true, needKind: 'spend', reason: '要不要我去补两份资料，会花额度', text: '插件那两份资料缺口没补上。' },
+  { kind: 'category-turn', ts: '2026-11-19T04:05:00.000Z', session: 'session-expert-cat-02', cat: 2, chars: 240, tools: 2, need: true, needKind: 'spend', advice: ['补 D:\\experts-demo\\03-界面与体验\\ui-design\\references\\control-height.md，写清 32/40 两种行高的取舍', '把这条结论补进 index.md 与 manifest'], reason: '要不要我去补两份资料，会花额度', text: '插件那两份资料缺口没补上。' },
 ]
 
 const dataDirFixture = {
@@ -291,6 +291,7 @@ for (const [name, seq] of tabs) {
   if (!text.includes('其中 1 条在等你')) throw new Error('顶部没有统计几条在等')
   if (!text.includes('照这个补')) throw new Error('「要你看」行没有「照这个补」按钮')
   if (!text.includes('先不管')) throw new Error('「要你看」行没有「先不管」按钮')
+  if (!text.includes('1. 补 D:')) throw new Error('「要你看」没有把建议清单列出来')
   drive = null
 }
 

@@ -3,13 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  categoryIndexOf,
-  textOfAssistant,
-  appendSessionLog,
-  readSessionLog,
-  watchCategorySessions,
-} from '../lib/session-log.js'
+import { categoryIndexOf, textOfAssistant, appendSessionLog, readSessionLog, watchCategorySessions, adviceOf } from '../lib/session-log.js'
 
 test('只认这 8 个大类会话的 id', () => {
   assert.equal(categoryIndexOf('session-expert-cat-01'), 1)
@@ -159,4 +153,12 @@ test('判定：没写标记时用保守关键词兜底', () => {
   assert.equal(judgeNeeds('这份资料该改别的专家的库').kind, 'cross')
   assert.equal(judgeNeeds('建议新建一个专家').kind, 'new-expert')
   assert.equal(judgeNeeds('今天这类没有新问题。').need, false)
+})
+
+test('建议清单：抽出 建议： 下的编号条目，最多 5 条', () => {
+  const text = '结论：缺两份。\n证据：查过库里没有。\n待办：【要你看·花额度】要不要补\n建议：\n1. 补 a.md，写 X\n2. 补 b.md，写 Y\n3. 补 c.md，写 Z'
+  const advice = adviceOf(text)
+  assert.equal(advice.length, 3)
+  assert.equal(advice[0], '补 a.md，写 X')
+  assert.deepEqual(adviceOf('结论：没事\n证据：无\n待办：无【不用你看】'), [])
 })
