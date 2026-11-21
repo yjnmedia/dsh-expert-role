@@ -316,6 +316,7 @@ for (const [name, seq] of tabs) {
   if (!text.includes('写到库外的资料')) throw new Error('待办没有列出库外资料')
   if (!text.includes('插件审核清单.md')) throw new Error('库外资料没有列出文件名')
   if (!text.includes('看证据（')) throw new Error('没有「看证据」入口')
+  if (!text.includes('看这 ')) throw new Error('「另有 N 次检索没查准」旁边没有可直接点的入口')
   if (text.includes('06 终端与场景')) throw new Error('逐轮记录不该出现在一级')
   const clientSrc = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   if (clientSrc.includes('openSessionById(entry.session)')) throw new Error('日志行还在跳会话')
