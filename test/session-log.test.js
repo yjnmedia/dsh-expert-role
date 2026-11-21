@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { categoryIndexOf, textOfAssistant, appendSessionLog, readSessionLog, watchCategorySessions, adviceOf } from '../lib/session-log.js'
+import { adviceOf, appendSessionLog, categoryIndexOf, pickCandidate, readSessionLog, textOfAssistant, watchCategorySessions } from '../lib/session-log.js'
 
 test('只认这 8 个大类会话的 id', () => {
   assert.equal(categoryIndexOf('session-expert-cat-01'), 1)
@@ -161,4 +161,16 @@ test('建议清单：抽出 建议： 下的编号条目，最多 5 条', () => 
   assert.equal(advice.length, 3)
   assert.equal(advice[0], '补 a.md，写 X')
   assert.deepEqual(adviceOf('结论：没事\n证据：无\n待办：无【不用你看】'), [])
+})
+
+test('pickCandidate 只收库外、非临时目录的 .md', () => {
+  const root = 'D:/experts'
+  assert.equal(
+    pickCandidate(JSON.stringify({ file_path: 'D:/work/notes/调研报告.md' }), root),
+    'D:/work/notes/调研报告.md',
+  )
+  assert.equal(pickCandidate(JSON.stringify({ file_path: 'D:/experts/a/references/x.md' }), root), '')
+  assert.equal(pickCandidate(JSON.stringify({ file_path: 'D:/work/.tmp/x.md' }), root), '')
+  assert.equal(pickCandidate(JSON.stringify({ file_path: 'D:/work/x.json' }), root), '')
+  assert.equal(pickCandidate('not-json', root), '')
 })
