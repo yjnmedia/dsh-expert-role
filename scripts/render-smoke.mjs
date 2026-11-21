@@ -27,7 +27,11 @@ if (!definition) throw new Error('client bundle 没有调用 window.__ModuleLoad
 let drive = null
 const React = {
   createElement(type, props, ...children) {
-    return { type, props: props || {}, children }
+    // 真 React 会把 children 放进 props.children，组件才读得到；假 React 也得照做。
+    const merged = props || {}
+    if (children.length === 1) merged.children = children[0]
+    else if (children.length > 1) merged.children = children
+    return { type, props: merged, children }
   },
   Fragment: 'fragment',
   useState(initial) {
@@ -84,6 +88,7 @@ const experts = [
         { key: '同行控件高度不一致导致布局位移', title: '同行控件高度不一致导致布局位移', count: 3, lastTs: iso(600e3), decision: null, auto: { action: 'handoff', to: 'dsh-plugin', why: '另一个专家更对口' }, needsApproval: false },
         { key: '正文行高与字号怎么配', title: '正文行高与字号怎么配', count: 1, lastTs: iso(660e3), decision: null, auto: { action: 'research', why: '库里没有相近内容' }, needsApproval: true },
         { key: '表格数字要不要右对齐', title: '表格数字要不要右对齐', count: 2, since: 0, resolved: true, lastTs: iso(600e3), decision: 'research', auto: { action: 'research', why: '库里没有相近内容' }, needsApproval: true },
+        { key: '捏捏视频开场白怎么写', title: '捏捏视频开场白怎么写', count: 3, lastTs: iso(700e3), decision: null, auto: { action: 'recover', why: '已有资料「捏捏/解压玩具视频的内容设计与开场白」' }, needsApproval: true },
         { key: '按钮位置与行尾距离', title: '按钮位置与行尾距离', count: 1, since: 1, resolved: false, lastTs: iso(500e3), decision: 'research', auto: { action: 'research', why: '库里没有相近内容' }, needsApproval: true },
       ],
 
@@ -404,6 +409,8 @@ for (const [name, seq] of tabs) {
     // 缺口：必须把「哪几句没查到」列出来，而不只是次数
     if (detail.indexOf(EN ? 'Topics it could not answer' : '它答不上来的事') < 0) failures.push('详情：缺少缺口主题清单')
     if (detail.indexOf(EN ? 'handled' : '已处理 ') < 0) failures.push('详情：已处理的缺口应收进折叠行')
+    if (!EN && detail.indexOf('它答不上来的事（3 件 / 共 4 次）') < 0) failures.push('详情：顶部条数应只算正文里的（3 件 / 共 4 次）')
+    if (!EN && detail.indexOf('捏捏视频开场白怎么写') >= 0) failures.push('详情：自动回收的缺口不该出现在正文里')
     if (detail.indexOf(EN ? 'Approve research' : '同意去查') < 0) failures.push('详情：缺少「同意去查」授权按钮')
     if (!EN && detail.indexOf('正文行高与字号怎么配') < 0) failures.push('详情：缺口清单没有列出主题')
     if (!EN && detail.indexOf('已排队 · 等开查') < 0) failures.push('详情：点过「同意去查」的应显示已排队状态')
