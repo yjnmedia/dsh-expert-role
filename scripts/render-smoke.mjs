@@ -421,6 +421,7 @@ for (const [name, seq] of tabs) {
   if (EN) {
     const CHROME = ['专家库', '刷新', '设置', '概况', '调用记录', '读取失败', '还没有', '位专家', '条记录', '份资料']
     const chromeHits = CHROME.filter((w) => text.includes(w))
+    if (failures.length) console.error('渲染失败：' + failures.join(' ｜ '))
     if (chromeHits.length > 0) failures.push('EN：界面文案没翻干净：' + chromeHits.join('、'))
     const cjk = text.replace(/[^\u4e00-\u9fff]/g, '')
     if (false) {
