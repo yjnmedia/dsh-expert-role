@@ -166,8 +166,8 @@ function walk(node, visited) {
 
 const audit = {
   rows: [
-    { ts: new Date(Date.now() - 60000).toISOString(), query: '同行控件高度不一致怎么微调', reasons: ['cross'], top: [{ expert: 'ui-design', title: '同行控件高度不一致', rel: 'references/a', score: 0.68 }, { expert: 'ui-interaction', title: '控件与键盘', rel: 'references/b', score: 0.66 }] },
-    { ts: new Date(Date.now() - 120000).toISOString(), query: '库存盘点差异要不要自动生成调整单', reasons: ['low'], top: [{ expert: 'hardware', title: '盘点差异与调整单', rel: 'references/c', score: 0.42 }] },
+    { ts: new Date(Date.now() - 60000).toISOString(), query: '同行控件高度不一致怎么微调', reasons: ['cross'], top: [{ expert: 'demo-expert', title: '同行控件高度不一致', rel: 'references/a', score: 0.68 }, { expert: 'ui-interaction', title: '控件与键盘', rel: 'references/b', score: 0.66 }] },
+    { ts: new Date(Date.now() - 120000).toISOString(), query: '库存盘点差异要不要自动生成调整单', reasons: ['low'], top: [{ expert: 'demo-expert', title: '盘点差异与调整单', rel: 'references/c', score: 0.42 }] },
     { ts: new Date(Date.now() - 300000).toISOString(), query: '动漫少女的 SD 提示词，负面词总是不生效', reasons: [], top: [{ expert: 'ai-image', title: '提示词：结论速查', rel: 'references/d', score: 0.70 }] },
     { ts: new Date(Date.now() - 600000).toISOString(), query: '阅读器 14px 正文，行高和每行字数怎么定', reasons: [], top: [{ expert: 'reader', title: '字号与行高', rel: 'references/e', score: 0.71 }] },
     { ts: new Date(Date.now() - 900000).toISOString(), query: '游戏挂机脚本经常卡死，怎么排查', reasons: [], top: [{ expert: 'game-automation', title: 'ALAS 架构与看门狗', rel: 'references/f', score: 0.66 }] },
@@ -374,7 +374,8 @@ for (const [name, seq] of tabs) {
   const text = collected.map((node) => textsOf(node, [])).join('\n')
   if (!text.includes('共 3 条：下面是 2 条检索没查准')) throw new Error('自检明细没有把全部条数（含回话不合格）列出来')
   if (!text.includes('让它去查')) throw new Error('自检明细的每条都没有「让它去查」')
-  if (!text.includes('跨了两类')) throw new Error('自检明细没有给出跨专家的处理建议')
+  if (!text.includes('打算：')) throw new Error('自检明细没有给出「打算怎么做」')
+  if (!text.includes('工程与交付 · 演示专家')) throw new Error('条目标题下没有写归哪一类、哪位专家')
   drive = null
 }
   drive = null
