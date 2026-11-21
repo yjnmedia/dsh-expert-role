@@ -128,4 +128,7 @@ test('两级目录下的专家也能 ingest：manifest 路径要跟着大类走'
   assert.match(result.path, /^references\//)
   const manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'))
   assert.ok(manifest.titles[result.path], '标题要写进 manifest')
+  const index = await readFile(join(dir, 'references', 'index.md'), 'utf8')
+  assert.ok(index.includes(result.path), '索引要写在大类目录下，而不是库根')
+  await assert.rejects(stat(join(root, 'demo')), '库根下不该冒出同名专家目录')
 })

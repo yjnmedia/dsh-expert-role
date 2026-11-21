@@ -5,6 +5,7 @@
 - 修 `expert_ingest` 在全库实际使用的两级目录下必崩：`manifest.json` 的路径原来写死成 `<专家>/manifest.json`，两级布局下读不到，报 `Cannot read properties of undefined (reading 'topics')`。现在跟着 `expertRel()` 走。
 - 入库失败时把话说清：路径不存在（或没权限）、文件在但读不出内容，分别给不同的错误文案。
 - 补一条回归测试：两级目录（`04-内容生产/demo`）下 ingest 能写文件、能进 `manifest.titles`。
+- 修 `expert_ingest` 的第二处同类问题：`references/index.md` 的路径也写死成 `<专家>/…`，两级目录下会在库根造出一个同名空专家、把已入库的专家映射顶掉（第二次入库必崩）。
 - 「会话动态」新增「写到库外的资料」：会话自己写在库外的 .md 会被列出来，选专家点「入库」即搬进 `references/` 并补两表。
 
 ## 2.3.2
