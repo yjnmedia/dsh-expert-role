@@ -207,7 +207,7 @@ const dataDirFixture = {
 
 // useState 顺序的唯一事实来源在 scripts/panel-states.mjs；
 // 这里只给每个状态一个值。插队少登记会在 test/panel-states.test.js 里报错。
-function seqFor(tab, expertsList, openId, catOverride) {
+function seqFor(tab, expertsList, openId, catOverride, subOverride) {
   return buildSeq({
     experts: expertsList,
     open: openId || null,
@@ -217,6 +217,7 @@ function seqFor(tab, expertsList, openId, catOverride) {
     stats,
     audit,
     tab,
+    sub: subOverride || '',
     modelState: { installed: false, dir: 'D:\\experts-demo\\models\\bge-small-zh', source: 'none', job: { status: 'idle' } },
     modelBusy: false,
     cat: catOverride !== undefined ? catOverride : (tab === 'experts' ? '工程与交付' : ''),
@@ -253,14 +254,13 @@ function seqFor(tab, expertsList, openId, catOverride) {
 }
 
 const tabs = [
-  ['概况', seqFor('overview', experts)],
-  ['资料', seqFor('experts', experts, 'demo-expert')],
-  ['调用记录', seqFor('trace', experts)],
-  ['设置', seqFor('settings', experts)],
-  ['自检', seqFor('audit', experts)],
-  ['会话动态', seqFor('sessionLog', experts)],
-  ['空库', seqFor('overview', [])],
-  ['大类', seqFor('experts', experts, null, '')],
+  ['专家·概览', seqFor('experts', experts, null, '')],
+  ['专家·一位', seqFor('experts', experts, 'demo-expert')],
+  ['记录·会话动态', seqFor('records', experts, null, '', 'sessionLog')],
+  ['记录·调用记录', seqFor('records', experts, null, '', 'trace')],
+  ['记录·自检', seqFor('records', experts, null, '', 'audit')],
+  ['设置·检索与调度', seqFor('settings', experts, null, '', 'retrieval')],
+  ['空库', seqFor('experts', [], null, '')],
 ]
 
 function textsOf(node, out) {
@@ -284,7 +284,7 @@ for (const [name, seq] of tabs) {
 
 // 会话动态：按大类分组，能看到每一轮的摘要与工具次数
 {
-  drive = { seq: tabs[5][1], i: 0 }
+  drive = { seq: tabs[2][1], i: 0 }
   collected = []
   walk({ type: page, props: {} }, collected)
   const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
@@ -293,7 +293,7 @@ for (const [name, seq] of tabs) {
   if (!text.includes('320 字 · 用了 3 次工具')) throw new Error('会话动态没有显示字数与工具次数')
   if (!text.includes('要你看')) throw new Error('会话动态没有「要你看」分组')
   if (!text.includes('要花额度')) throw new Error('「要你看」没标出原因')
-  if (!text.includes('其中 1 条在等你')) throw new Error('顶部没有统计几条在等')
+  if (!text.includes('件等你点头')) throw new Error('记录页顶部没有待办条')
   if (!text.includes('照这个补')) throw new Error('「要你看」行没有「照这个补」按钮')
   if (!text.includes('先不管')) throw new Error('「要你看」行没有「先不管」按钮')
   if (!text.includes('1. 补 D:')) throw new Error('「要你看」没有把建议清单列出来')
@@ -301,18 +301,6 @@ for (const [name, seq] of tabs) {
   if (!text.includes('写到库外的资料')) throw new Error('会话日志没有列出库外资料')
   if (!text.includes('插件审核清单.md')) throw new Error('库外资料没有列出文件名')
   if (!text.includes('会话建议')) throw new Error('没有把会话自己的判断显示出来')
-  drive = null
-}
-
-// 专家页是两级：第一屏只列大类，进去看该类的专家卡
-{
-  drive = { seq: tabs[7][1], i: 0 }
-  collected = []
-  walk({ type: page, props: {} }, collected)
-  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
-  if (!text.includes('共 2 位专家')) throw new Error('大类页没有写共几位专家')
-  if (!text.includes('这一类还没有专家')) throw new Error('大类页没有给空类目留位')
-  if (!text.includes('工程与交付')) throw new Error('大类页没有列出大类名')
   drive = null
 }
 
@@ -326,12 +314,13 @@ for (const [name, seq] of tabs) {
   drive = null
 }
 
-// 设置页必须有「资料目录」块：能看见现在用的位置，也有换目录与恢复默认两个按钮
+// 设置页「资料目录」段：能看见现在用的位置，也有换目录与恢复默认两个按钮
 {
-  drive = { seq: tabs[3][1], i: 0 }
+  drive = { seq: seqFor('settings', experts, null, '', 'datadir'), i: 0 }
   collected = []
   walk({ type: page, props: {} }, collected)
   const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('检索与调度')) throw new Error('设置页缺少页内分段')
   if (!text.includes('资料目录')) throw new Error('设置页缺少「资料目录」块')
   if (!text.includes('默认位置：')) throw new Error('设置页没有显示默认位置')
   if (!text.includes('换到这里')) throw new Error('设置页缺少「换到这里」按钮')
@@ -345,7 +334,7 @@ for (const [name, seq] of tabs) {
 
 // 调用记录必须按会话分组，并把「用到的专家」写出来
 {
-  drive = { seq: tabs[2][1], i: 0 }
+  drive = { seq: tabs[3][1], i: 0 }
   collected = []
   walk({ type: page, props: {} }, [])
   drive = null

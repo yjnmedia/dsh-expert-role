@@ -18,12 +18,19 @@ const TOOLS = path.join(repo, 'lib', 'tools.js')
 
 const SECTIONS = ['能干什么', '怎么到', '怎么验', '已知坑']
 
-test('面板每个页签都有功能卡', () => {
+test('面板每个一级页与二级页都有功能卡', () => {
   const src = fs.readFileSync(CLIENT, 'utf8')
-  const keys = [...new Set([...src.matchAll(/setTab\('([a-zA-Z]+)'\)/g)].map((m) => m[1]))]
-  assert.ok(keys.length >= 5, '没从 client.js 里解析出页签，正则可能失效了')
-  const missing = keys.filter((key) => !fs.existsSync(path.join(FEATURES, `tab-${key}.md`)))
-  assert.deepEqual(missing, [], '这些页签没有功能卡：' + missing.map((k) => `docs/features/tab-${k}.md`).join('、'))
+  const tabs = [...new Set([...src.matchAll(/setTab\('([a-zA-Z]+)'\)/g)].map((m) => m[1]))]
+  assert.ok(tabs.length === 3, '一级页应该是 3 个（专家 / 记录 / 设置），现在是：' + tabs.join('、'))
+  const missing = tabs.filter((key) => !fs.existsSync(path.join(FEATURES, `tab-${key}.md`)))
+  assert.deepEqual(missing, [], '这些一级页没有功能卡：' + missing.map((k) => `docs/features/tab-${k}.md`).join('、'))
+  // 二级页写在「记录」的分段表里：{ id: 'sessionLog', label: '会话动态' }
+  const subs = [...new Set([...src.matchAll(/\{ id: '([a-zA-Z]+)', label: '[^']+' \}/g)].map((m) => m[1]))]
+  const want = ['sessionLog', 'trace', 'audit']
+  const lost = want.filter((key) => !fs.existsSync(path.join(FEATURES, `sub-${key}.md`)))
+  assert.deepEqual(lost, [], '这些二级页没有功能卡：' + lost.map((k) => `docs/features/sub-${k}.md`).join('、'))
+  const notInCode = want.filter((key) => !subs.includes(key))
+  assert.deepEqual(notInCode, [], '有二级卡但代码里找不到这个分段：' + notInCode.join('、'))
 })
 
 test('工具卡点到的工具名都真实存在', () => {

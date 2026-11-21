@@ -10,6 +10,7 @@ export const STATE_NAMES = [
   'stats',
   'audit',
   'tab',
+  'sub',
   'cat',
   'error',
   'mode',
