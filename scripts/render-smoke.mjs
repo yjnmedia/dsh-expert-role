@@ -191,6 +191,8 @@ const taxonomyFixture = [
 const sessionLogFixture = [
   { kind: 'category-turn', ts: '2026-11-19T04:20:00.000Z', session: 'session-expert-cat-06', cat: 6, chars: 320, tools: 3, text: '我负责终端与场景这一类，管阅读器、播放器和安卓挂机自动化三位。' },
   { kind: 'category-turn', ts: '2026-11-19T04:10:00.000Z', session: 'session-expert-cat-03', cat: 3, chars: 180, tools: 1, violations: ['missing-待办'], text: '界面与体验这一类今天没有新问题，库里答得上。' },
+  { kind: 'category-turn', ts: '2026-11-19T04:02:00.000Z', session: 'session-chat-1', cat: 0, chars: 120, tools: 0, violations: ['missing-结论'], text: '普通会话里的回话，不该进「出错了」。' },
+  { kind: 'category-turn', ts: '2026-11-19T04:03:00.000Z', session: 'session-expert-cat-03', cat: 3, chars: 150, tools: 1, need: true, needKind: 'spend', advice: ['补一份资料'], reason: '图标与文字基线不齐要不要补', text: '图标与文字基线不齐怎么微调，要不要补一份资料。' },
   { kind: 'category-turn', ts: '2026-11-19T04:05:00.000Z', session: 'session-expert-cat-02', cat: 2, chars: 240, tools: 2, need: true, needKind: 'spend', advice: ['补 D:\\experts-demo\\03-界面与体验\\ui-design\\references\\control-height.md，写清 32/40 两种行高的取舍', '把这条结论补进 index.md 与 manifest'], reason: '要不要我去补两份资料，会花额度', text: '插件那两份资料缺口没补上。' },
 ]
 
@@ -305,6 +307,7 @@ for (const [name, seq] of tabs) {
   if (!text.includes('补了 2 份')) throw new Error('「刚补完」没有显示补了几份')
   if (!text.includes('检索没查准')) throw new Error('检索异常没有一句话指向二级')
   if (!text.includes('只放你能一键修的')) throw new Error('「出错了」没有说明它只放能一键修的')
+  if (!text.includes('1 条可一键修')) throw new Error('「出错了」把非八类会话的回话也算进去了')
   if (text.includes('missing-')) throw new Error('界面上出现了 missing-xxx 这类机器名')
   if (!text.includes('让它按格式重写')) throw new Error('「出错了」没有给可执行的动作')
   if (!text.includes('照这个补')) throw new Error('待办行没有「照这个补」')
