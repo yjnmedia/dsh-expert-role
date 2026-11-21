@@ -214,7 +214,7 @@ const dataDirFixture = {
 
 // useState 顺序的唯一事实来源在 scripts/panel-states.mjs；
 // 这里只给每个状态一个值。插队少登记会在 test/panel-states.test.js 里报错。
-function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOverride) {
+function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOverride, logOverride) {
   return buildSeq({
     experts: expertsList,
     open: openId || null,
@@ -259,7 +259,7 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOver
         status: 'done', expert: 'demo-expert', sessionId: 'session-expert-cat-03', startedAt: iso(600e3), endedAt: iso(300e3), added: 2, registered: true, topic: '正文行高与字号怎么配',
       },
     },
-    sessionLog: sessionLogFixture,
+    sessionLog: logOverride || sessionLogFixture,
     outside: outsideFixture,
   })
 }
@@ -306,7 +306,7 @@ for (const [name, seq] of tabs) {
   if (!text.includes('刚补完')) throw new Error('动态页缺少「刚补完」')
   if (!text.includes('补了 2 份')) throw new Error('「刚补完」没有显示补了几份')
   if (!text.includes('检索没查准')) throw new Error('检索异常没有一句话指向二级')
-  if (!text.includes('这里有动作')) throw new Error('「出错了」没有说明这一段能做什么')
+  if (!text.includes('全部 3 条都能在这两处处理')) throw new Error('「出错了」没有说明这段能做什么')
   if (!text.includes('3 条要处理')) throw new Error('「出错了」的总数没有把检索没查准算进去')
   if (!text.includes('让它去查')) throw new Error('「出错了」没有给检索异常的处置按钮')
   if (text.includes('missing-')) throw new Error('界面上出现了 missing-xxx 这类机器名')
@@ -351,6 +351,19 @@ for (const [name, seq] of tabs) {
   const l2Count = b ? Number(b[1]) : 0
   if (l1Count !== l2Count) throw new Error('一级写 ' + l1Count + ' 条、二级写 ' + l2Count + ' 条，两处口径不一致')
   if (l1.includes('没有出错') && l2Count > 0) throw new Error('一级说「没有出错」，二级却有 ' + l2Count + ' 条')
+}
+
+// 回归：只有检索没查准、没有回话不合格时，一级也必须把数字与动作列出来
+{
+  const cleanLog = sessionLogFixture.map((item) => Object.assign({}, item, { violations: [] }))
+  drive = { seq: seqFor('records', experts, null, '', null, null, cleanLog), i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('2 条要处理')) throw new Error('没有回话不合格时，一级的总数或动作整段没渲染')
+  if (!text.includes('让它去查')) throw new Error('没有回话不合格时，一级没有给检索异常的按钮')
+  if (text.includes('没有出错')) throw new Error('一级一边写「没有出错」一边又有异常')
+  drive = null
 }
 
 // 自检明细：每条都要给处理办法，且不截断
