@@ -57,13 +57,11 @@ test('会话提示词里写清了三段式与标记', () => {
   }
 })
 
-test('提示词文档锁住三条硬规则：三段、标记、机器读的部分 ASCII', async () => {
+test('提示词文档只留格式骨架：三段、标记、ASCII 标识符', async () => {
   const text = readFileSync(fileURLToPath(new URL('../docs/session-prompts.md', import.meta.url)), 'utf8')
   for (const need of ['结论：', '证据：', '待办：', '【要你看·花额度】', '【不用你看】']) {
     assert.ok(text.includes(need), '提示词缺少「' + need + '」')
   }
-  assert.ok(text.includes('机器读的部分写成 ASCII'), '缺少 ASCII 参数规矩')
-  assert.ok(text.includes('不要用中文做文件名'), '缺少文件名规矩')
-  assert.ok(text.includes('不要加'), '缺少「不要加额外格式」的禁止项')
+  assert.ok(text.includes('ASCII'), '缺少「标识符用 ASCII」这条事实')
   assert.ok(!text.includes('experts-demo'), '提示词里不该写死演示路径，应使用占位')
 })
