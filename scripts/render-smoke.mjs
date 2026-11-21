@@ -289,7 +289,8 @@ for (const [name, seq] of tabs) {
   if (!text.includes('要你看')) throw new Error('会话动态没有「要你看」分组')
   if (!text.includes('要花额度')) throw new Error('「要你看」没标出原因')
   if (!text.includes('其中 1 条在等你')) throw new Error('顶部没有统计几条在等')
-  if (!text.includes('去会话 →')) throw new Error('「要你看」行没有跳会话的入口')
+  if (!text.includes('照这个补')) throw new Error('「要你看」行没有「照这个补」按钮')
+  if (!text.includes('先不管')) throw new Error('「要你看」行没有「先不管」按钮')
   drive = null
 }
 
