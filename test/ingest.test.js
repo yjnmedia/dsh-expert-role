@@ -108,3 +108,24 @@ test('专家不存在或路径读不到都直接报错，不猜', async () => {
   await assert.rejects(() => ingestSource(library, { expert: 'nope', source: 'x' }), /专家不存在/)
   await assert.rejects(() => ingestSource(library, { expert: 'demo', source: 'E:/没有这个目录' }), /读不到这份资料/)
 })
+
+test('两级目录下的专家也能 ingest：manifest 路径要跟着大类走', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'expert-ingest-nested-'))
+  const library = new ExpertLibrary(root)
+  const dir = join(root, '04-内容生产', 'demo')
+  await mkdir(join(dir, 'references'), { recursive: true })
+  await writeFile(
+    join(dir, 'manifest.json'),
+    JSON.stringify({ id: 'demo', title: '演示', level1: '内容生产', topics: [] }),
+    'utf8',
+  )
+  await writeFile(join(dir, 'SKILL.md'), '---\nname: expert-demo\n---\n', 'utf8')
+  const source = join(root, '材料', '报告.md')
+  await mkdir(join(root, '材料'), { recursive: true })
+  await writeFile(source, '# 两级目录测试\n\n一句话结论在这里。\n', 'utf8')
+  const result = await ingestSource(library, { expert: 'demo', source, title: '两级目录测试' })
+  assert.equal(result.expert, 'demo')
+  assert.match(result.path, /^references\//)
+  const manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'))
+  assert.ok(manifest.titles[result.path], '标题要写进 manifest')
+})

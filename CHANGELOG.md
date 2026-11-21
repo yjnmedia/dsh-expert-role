@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2.3.3
+
+- 修 `expert_ingest` 在全库实际使用的两级目录下必崩：`manifest.json` 的路径原来写死成 `<专家>/manifest.json`，两级布局下读不到，报 `Cannot read properties of undefined (reading 'topics')`。现在跟着 `expertRel()` 走。
+- 入库失败时把话说清：路径不存在（或没权限）、文件在但读不出内容，分别给不同的错误文案。
+- 补一条回归测试：两级目录（`04-内容生产/demo`）下 ingest 能写文件、能进 `manifest.titles`。
+
 ## 2.3.2
 
 - 「要你看」直接给动作：每条两个按钮「照这个补 / 先不管」，点了由插件把话带给对应大类会话，不用你进会话、也不用你写提示词；答复结果就显示在那一行。
