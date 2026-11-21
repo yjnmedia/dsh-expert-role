@@ -306,8 +306,9 @@ for (const [name, seq] of tabs) {
   if (!text.includes('刚补完')) throw new Error('动态页缺少「刚补完」')
   if (!text.includes('补了 2 份')) throw new Error('「刚补完」没有显示补了几份')
   if (!text.includes('检索没查准')) throw new Error('检索异常没有一句话指向二级')
-  if (!text.includes('只放你能一键修的')) throw new Error('「出错了」没有说明它只放能一键修的')
-  if (!text.includes('1 条可一键修')) throw new Error('「出错了」把非八类会话的回话也算进去了')
+  if (!text.includes('这里有动作')) throw new Error('「出错了」没有说明这一段能做什么')
+  if (!text.includes('3 条要处理')) throw new Error('「出错了」的总数没有把检索没查准算进去')
+  if (!text.includes('让它去查')) throw new Error('「出错了」没有给检索异常的处置按钮')
   if (text.includes('missing-')) throw new Error('界面上出现了 missing-xxx 这类机器名')
   if (!text.includes('让它按格式重写')) throw new Error('「出错了」没有给可执行的动作')
   if (!text.includes('照这个补')) throw new Error('待办行没有「照这个补」')
@@ -316,7 +317,7 @@ for (const [name, seq] of tabs) {
   if (!text.includes('写到库外的资料')) throw new Error('待办没有列出库外资料')
   if (!text.includes('插件审核清单.md')) throw new Error('库外资料没有列出文件名')
   if (!text.includes('看证据（')) throw new Error('没有「看证据」入口')
-  if (!text.includes('看这 ')) throw new Error('「另有 N 次检索没查准」旁边没有可直接点的入口')
+  if (!text.includes('看全部 ')) throw new Error('「还有 N 条检索没查准」旁边没有可直接点的入口')
   if (text.includes('06 终端与场景')) throw new Error('逐轮记录不该出现在一级')
   const clientSrc = fs.readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
   if (clientSrc.includes('openSessionById(entry.session)')) throw new Error('日志行还在跳会话')
@@ -333,13 +334,32 @@ for (const [name, seq] of tabs) {
   if (!text.includes('06 终端与场景')) throw new Error('证据页没有按大类分组')
   if (!text.includes('320 字 · 用了 3 次工具')) throw new Error('证据页没有显示字数与工具次数')
 
+// 层间一致：一级「出错了」的数字必须等于二级「需要处理」的总数
+{
+  function textsOfTab(seq) {
+    drive = { seq: seq, i: 0 }
+    const got = []
+    walk({ type: page, props: {} }, got)
+    drive = null
+    return got.map((node) => textsOf(node, [])).join('\n')
+  }
+  const l1 = textsOfTab(seqFor('records', experts, null, ''))
+  const l2 = textsOfTab(seqFor('records', experts, null, '', 'evidence', 'audit'))
+  const a = /(\d+) 条要处理/.exec(l1)
+  const b = /需要处理（(\d+)）/.exec(l2)
+  const l1Count = a ? Number(a[1]) : 0
+  const l2Count = b ? Number(b[1]) : 0
+  if (l1Count !== l2Count) throw new Error('一级写 ' + l1Count + ' 条、二级写 ' + l2Count + ' 条，两处口径不一致')
+  if (l1.includes('没有出错') && l2Count > 0) throw new Error('一级说「没有出错」，二级却有 ' + l2Count + ' 条')
+}
+
 // 自检明细：每条都要给处理办法，且不截断
 {
   drive = { seq: seqFor('records', experts, null, '', 'evidence', 'audit'), i: 0 }
   collected = []
   walk({ type: page, props: {} }, collected)
   const text = collected.map((node) => textsOf(node, [])).join('\n')
-  if (!text.includes('共 2 条，全部列在这里')) throw new Error('自检明细没有把全部条数列出来')
+  if (!text.includes('共 3 条：下面是 2 条检索没查准')) throw new Error('自检明细没有把全部条数（含回话不合格）列出来')
   if (!text.includes('让它去查')) throw new Error('自检明细的每条都没有「让它去查」')
   if (!text.includes('跨了两类')) throw new Error('自检明细没有给出跨专家的处理建议')
   drive = null
