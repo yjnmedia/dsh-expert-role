@@ -51,22 +51,24 @@ test('一轮结束才落一条，且只收这 8 个会话', async () => {
     data: { message: { content: [{ type: 'text', text: '工程与交付这一轮查了两份资料。' }] } },
   })
   handlers['session/event']({ header: { id: 'session-expert-cat-02' } }, { type: 'tool/call', data: {} })
-  // 别的会话不该被收
+  // 普通会话也要收（产出可能发生在任何会话里）
   handlers['session/event']({ header: { id: 'session-other' } }, {
     type: 'assistant/message',
-    data: { message: { content: [{ type: 'text', text: '不该出现' }] } },
+    data: { message: { content: [{ type: 'text', text: '普通会话也写了两份资料' }] } },
   })
+  handlers['agent/turn-stopping']({ agent: { id: 'session-other' } })
   handlers['agent/turn-stopping']({ agent: { id: 'session-expert-cat-02' } })
 
   // 落盘是异步的，等一拍
   await new Promise((resolve) => setTimeout(resolve, 50))
   const entries = await readSessionLog(root, { limit: 10 })
-  assert.equal(entries.length, 1)
-  assert.equal(entries[0].cat, 2)
-  assert.equal(entries[0].tools, 1)
-  assert.match(entries[0].text, /工程与交付/)
-  const raw = await readFile(join(root, '.trace', 'session-log.jsonl'), 'utf8')
-  assert.ok(!raw.includes('不该出现'))
+  assert.equal(entries.length, 2)
+  const category = entries.find((entry) => entry.cat === 2)
+  const other = entries.find((entry) => entry.cat === 0)
+  assert.equal(category.tools, 1)
+  assert.match(category.text, /工程与交付/)
+  assert.equal(other.scope, 'other')
+  assert.match(other.text, /普通会话也写了两份资料/)
 })
 
 test('只有工具、没有说话的一轮不落空记录', async () => {
