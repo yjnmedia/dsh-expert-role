@@ -125,7 +125,7 @@ test('auto 档只在提问/求助时提醒，闲聊与陈述不触发', async ()
   assert.equal(shouldRemind('这个面板我改好了'), false)
 })
 
-test('提醒里写清「先检索、按候选读原文、没找到就直说」三件事', async () => {
+test('提醒只留一句：先检索、再用文件工具读返回的资料', async () => {
   const { library } = await fixture()
   const ctx = fakeCtx()
   const dispose = registerTriggerHooks(ctx, library, { consultState })
@@ -136,11 +136,9 @@ test('提醒里写清「先检索、按候选读原文、没找到就直说」�
   )
   const text = decision.messages[1].content[0].text
   assert.match(text, /lookup_expert_knowledge/, '必须先调检索')
-  assert.match(text, /候选顺序/, '要按候选顺序读')
   assert.match(text, /ops_inspect_local_file/, '读文件要指名文件工具')
   assert.doesNotMatch(text, /热重载验证/, '提醒里不应残留临时验证标记')
-  assert.match(text, /本次未找到足够相关的资料/, '没找到要说这句')
-  assert.ok(!/先加载技能再自己翻目录/.test(text) || /不要先加载技能再自己翻目录/.test(text), '不得鼓励绕开检索')
+  assert.doesNotMatch(text, /候选顺序|sed\/head/, '提醒只留一句，细节交给工具与结果')
   dispose()
 })
 

@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+// 检查一轮会话是否按「先检索 → 读候选 → 有参考分」的顺序走完。
+// 用法: node scripts/check-turn.mjs <session.jsonl> [--turn N] [--root <专家库根>]
+import fs from 'node:fs'
+import { decodeZstdFrames } from '../lib/session-log.js'
+
+async function readSession(path) {
+  const buf = fs.readFileSync(path)
+  return path.endsWith('.zstd') ? decodeZstdFrames(buf) : buf.toString('utf8')
+}
+
+const args = process.argv.slice(2)
+const file = args.find((a) => !a.startsWith('--'))
+if (!file) {
+  console.error('用法: node scripts/check-turn.mjs <session.jsonl> [--turn N] [--root <专家库根>]')
+  process.exit(2)
+}
+const turnArg = args.indexOf('--turn')
+const rootArg = args.indexOf('--root')
+const wantTurn = turnArg >= 0 ? Number(args[turnArg + 1]) : null
+const libRoot = (rootArg >= 0 ? args[rootArg + 1] : process.env.DSH_EXPERT_ROOT || '').replace(/[\\/]+$/, '')
+
+const rows = []
+for (const line of (await readSession(file)).split('\n')) {
+  const text = line.trim()
+  if (!text) continue
+  try {
+    rows.push(JSON.parse(text))
+  } catch {
+    /* 忽略坏行 */
+  }
+}
+
+const calls = rows.filter((r) => r.type === 'tool/call')
+if (calls.length === 0) {
+  console.error('✗ 这个会话里没有工具调用，无法检查')
+  process.exit(1)
+}
+const turns = [...new Set(calls.map((r) => r.data?.turn).filter((n) => Number.isFinite(n)))].sort((a, b) => a - b)
+const turn = wantTurn ?? turns[turns.length - 1]
+
+const inTurn = rows.filter((r) => r.data?.turn === turn)
+const ordered = inTurn
+  .filter((r) => r.type === 'tool/call')
+  .map((r) => {
+    let parsed = {}
+    try {
+      parsed = JSON.parse(r.data.arguments || '{}')
+    } catch {
+      /* 参数不是 JSON 就当空 */
+    }
+    return { name: r.data.name, args: parsed, callId: r.data.callId, seq: Number(r.seq) }
+  })
+  .sort((a, b) => a.seq - b.seq)
+
+const results = new Map()
+for (const r of inTurn) {
+  if (r.type !== 'tool/result') continue
+  const text = (r.data?.message?.content || [])
+    .filter((c) => c.type === 'text')
+    .map((c) => c.text)
+    .join('\n')
+  results.set(r.data?.message?.toolCallId ?? r.data?.toolCallId, text)
+}
+
+const problems = []
+const turnText = inTurn.map((r) => JSON.stringify(r.data ?? '')).join('\n')
+const reminded = turnText.includes('expert reminder') || turnText.includes('先调 `lookup_expert_knowledge`')
+
+const lookup = ordered.find((c) => c.name === 'lookup_expert_knowledge')
+const reads = ordered.filter(
+  (c) => (c.name === 'ops_inspect_local_file' || c.name === 'read') && String(c.args?.path || '').includes(libRoot),
+)
+const readsOfLibrary = ordered.filter((c) => {
+  const p = String(c.args?.path || c.args?.command || '')
+  return p.includes(libRoot) && c.name !== 'lookup_expert_knowledge'
+})
+
+if (!reminded) problems.push('本轮没有出现提醒（不一定是错，只是没触发）')
+if (reminded && !lookup) problems.push('提醒已出现，但本轮未调用 lookup_expert_knowledge')
+if (lookup && reads.length > 0) {
+  const lookupIndex = ordered.indexOf(lookup)
+  const firstRead = ordered.indexOf(reads[0])
+  if (firstRead < lookupIndex) problems.push('先读了库内文件，之后才调用检索（顺序反了）')
+}
+
+let candidates = []
+let hasScore = false
+let hitCount = null
+if (lookup) {
+  const text = results.get(lookup.callId) || ''
+  hasScore = text.includes('资料匹配参考分')
+  const m = text.match(/命中\s*(\d+)\s*条/)
+  hitCount = m ? Number(m[1]) : null
+  candidates = [...text.matchAll(/([A-Za-z]:[\\/][^\n]*?\.(?:md|txt|json))/g)].map((m2) => m2[1])
+  if (hitCount === null) problems.push('检索结果里没有「命中 N 条」，可能是工具报错')
+  if (hitCount > 0 && !hasScore) problems.push('向量返回缺参考分')
+}
+
+const unmatched = reads.filter((c) => {
+  const path = String(c.args?.path || '')
+  return candidates.length > 0 && !candidates.some((c) => path === c || c.includes(path) || path.includes(c))
+})
+if (candidates.length > 0 && unmatched.length > 0) {
+  problems.push(`读的文件不在候选里：${unmatched.map((c) => c.args.path).join('，')}`)
+}
+if (lookup && reads.length === 0 && readsOfLibrary.length === 0) {
+  problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
+}
+
+const ok = problems.filter((p) => !p.includes('没有出现提醒')).length === 0
+console.log(`轮次 ${turn}：工具 ${ordered.length} 次，检索 ${lookup ? 1 : 0} 次，读库内文件 ${reads.length} 次，候选 ${candidates.length} 条，参考分 ${hasScore ? '有' : '无'}，提醒 ${reminded ? '有' : '无'}`)
+if (problems.length) {
+  for (const p of problems) console.log(`  · ${p}`)
+}
+console.log(ok ? '✓ 通过' : '✗ 未通过')
+process.exit(ok ? 0 : 1)
