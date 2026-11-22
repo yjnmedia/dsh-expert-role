@@ -129,6 +129,16 @@ test('auto 档只在提问/求助时提醒，闲聊与陈述不触发', async ()
     true,
   )
   assert.equal(shouldRemind('把按钮的高度统一一下'), true)
+  // 虚词不能当关键词：2026-11-23 用户问「还是说候选选错了」被误判为实拍视频专家（还是 出现在它的 whenToUse 里）
+  const { rowsOf, keywordHit: hitOf } = await import('../lib/trigger.js')
+  const { ExpertLibrary: Lib2 } = await import('../lib/library.js')
+  const realRows = await rowsOf(new Lib2(process.env.DSH_EXPERT_ROOT ?? 'C:/AIExperts'))
+  if (realRows.length > 0) {
+    assert.equal(
+      hitOf('读了候选外的资料，怎么会有这种情况呢？那就是说明候选是没有用的是吗？还是说目前的候选选了错误的资料？', realRows),
+      undefined,
+    )
+  }
 })
 
 test('提醒只留一句：先检索、再用文件工具读返回的资料', async () => {
