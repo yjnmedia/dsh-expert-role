@@ -123,6 +123,12 @@ test('auto 档只在提问/求助时提醒，闲聊与陈述不触发', async ()
   assert.equal(shouldRemind('我今天生图好慢'), false)
   assert.equal(shouldRemind('随便聊聊，生图这事不着急'), false)
   assert.equal(shouldRemind('这个面板我改好了'), false)
+  // 2026-11-23：指令句也算需求，同样要提醒（此前只认提问句）
+  assert.equal(
+    shouldRemind('增加一个员工可以直接用语音输入的这个按钮。3你目前做这个AI有一点点乱，所以可能要修改一下ui设计'),
+    true,
+  )
+  assert.equal(shouldRemind('把按钮的高度统一一下'), true)
 })
 
 test('提醒只留一句：先检索、再用文件工具读返回的资料', async () => {
