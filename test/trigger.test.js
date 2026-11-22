@@ -142,3 +142,18 @@ test('提醒只留一句：先检索、再用文件工具读返回的资料', as
   dispose()
 })
 
+
+test('泛词要同现才命中：工单审批的提示词不算生图，生图提示词才算', async () => {
+  const rows = [
+    {
+      id: 'ai-image',
+      title: 'AI 生图',
+      words: ['AI 生图', '提示词', '出图', '图像生成', '生图', '模型'],
+    },
+  ]
+  const { keywordHit } = await import('../lib/trigger.js')
+  assert.equal(keywordHit('App 内用户反馈通道 + AI 工单审批的提示词', rows), undefined, '工单问题不应命中生图')
+  assert.ok(keywordHit('生图提示词怎么写', rows), '明确生图问法要命中')
+  assert.ok(keywordHit('画一个动漫女孩，提示词怎么写', rows), '带动作词的问法要命中')
+  assert.ok(keywordHit('出图界面与任务状态', rows), '出图类问法仍要命中')
+})

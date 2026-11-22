@@ -1,0 +1,3 @@
+{"type":"tool/call","seq":1,"data":{"turn":1,"callId":"c1","name":"ops_bash","arguments":"{}"}}
+{"type":"tool/result","seq":2,"data":{"turn":1,"message":{"toolCallId":"c1","content":[{"type":"text","text":"ok"}]}}}
+{"type":"assistant/message","seq":3,"data":{"turn":1,"message":{"content":[{"type":"text","text":"先按现有资料回答，引用两份文件的结论。"}]}}}

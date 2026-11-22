@@ -1,0 +1,28 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const script = join(here, '..', 'scripts', 'check-turn.mjs')
+
+test('覆盖断言没有检索依据时，check-turn 判不合格', () => {
+  const fixture = join(here, 'fixtures', 'turn-assert-no-lookup.jsonl')
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  } catch (error) {
+    out = String(error.stdout || '')
+    code = error.status
+  }
+  assert.equal(code, 1, '应判未通过')
+  assert.match(out, /覆盖断言缺检索依据/, '要指出缺检索依据')
+})
+
+test('没有覆盖断言时不误报', () => {
+  const fixture = join(here, 'fixtures', 'turn-no-assert.jsonl')
+  const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  assert.doesNotMatch(out, /覆盖断言缺检索依据/)
+})

@@ -89,11 +89,11 @@ let hasScore = false
 let hitCount = null
 if (lookup) {
   const text = results.get(lookup.callId) || ''
-  hasScore = text.includes('资料匹配参考分')
-  const m = text.match(/命中\s*(\d+)\s*条/)
+  hasScore = text.includes('匹配度')
+  const m = text.match(/候选\s*(\d+)\s*条/) || text.match(/命中\s*(\d+)\s*条/)
   hitCount = m ? Number(m[1]) : null
   candidates = [...text.matchAll(/([A-Za-z]:[\\/][^\n]*?\.(?:md|txt|json))/g)].map((m2) => m2[1])
-  if (hitCount === null) problems.push('检索结果里没有「命中 N 条」，可能是工具报错')
+  if (hitCount === null) problems.push('检索结果里没有「候选 N 条」，可能是工具报错')
   if (hitCount > 0 && !hasScore) problems.push('向量返回缺参考分')
 }
 
@@ -107,6 +107,18 @@ if (candidates.length > 0 && unmatched.length > 0) {
 if (lookup && reads.length === 0 && readsOfLibrary.length === 0) {
   problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
 }
+
+// 第 5 条：回答里直接断言「库里没有」，但本轮没有成功的检索结果 → 缺检索依据。
+const ASSERT_RE = /(?:资料库|专家库|库里|库中)[^。；！？\n]{0,20}(?:没有|并未|未)[^。；！？\n]{0,24}(?:覆盖|收录|相关|这个主题|这条|这块)/
+const EXCUSE_RE = /(?:并非|不是|引用|转述|据说|上面说|它说|模型说|不是说)/
+const lastAssistant = inTurn.filter((r) => r.type === 'assistant/message').slice(-1)[0]
+const answerText = (lastAssistant?.data?.message?.content || [])
+  .filter((c) => c.type === 'text')
+  .map((c) => String(c.text || ''))
+  .join('\n')
+const assertHit = answerText.split(/[。；\n]/).find((line) => ASSERT_RE.test(line) && !EXCUSE_RE.test(line))
+const lookupOk = Boolean(lookup) && hitCount !== null && !(results.get(lookup.callId) || '').trim().startsWith('Error')
+if (assertHit && !lookupOk) problems.push(`覆盖断言缺检索依据：${assertHit.trim().slice(0, 40)}`)
 
 const ok = problems.filter((p) => !p.includes('没有出现提醒')).length === 0
 console.log(`轮次 ${turn}：工具 ${ordered.length} 次，检索 ${lookup ? 1 : 0} 次，读库内文件 ${reads.length} 次，候选 ${candidates.length} 条，参考分 ${hasScore ? '有' : '无'}，提醒 ${reminded ? '有' : '无'}`)
