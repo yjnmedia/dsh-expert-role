@@ -124,3 +124,22 @@ test('auto 档只在提问/求助时提醒，闲聊与陈述不触发', async ()
   assert.equal(shouldRemind('随便聊聊，生图这事不着急'), false)
   assert.equal(shouldRemind('这个面板我改好了'), false)
 })
+
+test('提醒里写清「先检索、按候选读原文、没找到就直说」三件事', async () => {
+  const { library } = await fixture()
+  const ctx = fakeCtx()
+  const dispose = registerTriggerHooks(ctx, library, { consultState })
+  const pre = ctx.listeners.get('agent/pre-step')
+  const decision = await pre(
+    { agent: { session: { id: 'session-d' } }, turn: 1 },
+    async () => ({ kind: 'enter', messages: [userMessage('画一个动漫女孩，提示词怎么写')] }),
+  )
+  const text = decision.messages[1].content[0].text
+  assert.match(text, /lookup_expert_knowledge/, '必须先调检索')
+  assert.match(text, /候选顺序/, '要按候选顺序读')
+  assert.match(text, /文件工具/, '读文件用文件工具')
+  assert.match(text, /本次未找到足够相关的资料/, '没找到要说这句')
+  assert.ok(!/先加载技能再自己翻目录/.test(text) || /不要先加载技能再自己翻目录/.test(text), '不得鼓励绕开检索')
+  dispose()
+})
+
