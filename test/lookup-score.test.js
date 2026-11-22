@@ -42,7 +42,7 @@ test('lookup 命中时带参考分，且不因未声明变量报错', async (t) 
   )
   const result = await lookup.execute({ query: '行高' })
   assert.ok(result.count > 0, '应当命中')
-  assert.match(result.text, /资料匹配参考分 42\/100（测试）/)
+  assert.match(result.text, /匹配度 42\/100（测试）/)
 })
 
 test('词法回退时不带参考分', async (t) => {
@@ -52,7 +52,7 @@ test('词法回退时不带参考分', async (t) => {
     (tool) => tool.name === 'lookup_expert_knowledge',
   )
   const result = await lookup.execute({ query: '行高' })
-  assert.ok(!result.text.includes('资料匹配参考分'), '词法回退不应显示参考分')
+  assert.ok(!result.text.includes('匹配度'), '词法回退不应显示匹配度')
 })
 
 test('lookup 命中时写一条 kind:lookup 的 trace', async (t) => {

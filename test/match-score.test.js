@@ -2,14 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { matchScoreNote } from '../lib/tools.js'
 
-const RE = /^资料匹配参考分 \d+\/100（测试）$/
+const RE = /^匹配度 \d+\/100（测试）$/
 const vector = (top1) => ({ top1, mode: 'vector' })
 
 test('向量分可用时输出参考分，且按 p_hit 公式取整', () => {
   const note = matchScoreNote(vector(0.6))
   assert.match(note, RE)
   // p_hit = 1/(1+exp(10.54-17.05*0.6)) = 0.4231 → 42
-  assert.equal(note, '资料匹配参考分 42/100（测试）')
+  assert.equal(note, '匹配度 42/100（测试）')
 })
 
 test('分数越高参考分越高，且落在 0-100', () => {
