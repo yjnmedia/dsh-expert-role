@@ -90,17 +90,21 @@ if (lookup && reads.length > 0) {
 
 const HIT_MIN_SEED = 0.515 // 与 lib/tools.js 的 HIT_MIN 同源（历史对照线） // 与 lib/tools.js 的 HIT_MIN 同源（历史对照线，仅用于「有效命中」统计）
 let candidates = []
-// 匹配度百分数：用于「低分是否该强制读候选」的判定（GPT 04:03 选 A）
-// 分数取「最后一次」匹配：同轮重查后应看最终答复依据的分，而不是第一次。
+// 最终答复所依据的那次检索：最后一次 lookup（在最后一条 assistant 之前）。
+const lastAssistantRow = inTurn.filter((r) => r.type === 'assistant/message').slice(-1)[0]
+const lastAssistantSeq = Number(lastAssistantRow?.seq ?? Infinity)
+const finalLookup = ordered.filter((c) => c.name === 'lookup_expert_knowledge' && Number(c.seq) < lastAssistantSeq).slice(-1)[0] || lookup
+const finalResultText = finalLookup ? (results.get(finalLookup.callId) || '') : ''
+// 分数同样取这次结果里的分数（同轮重查后不再用旧分）。
 const matchPct = (() => {
-  const all = [...turnRaw.matchAll(/匹配度\s*(\d{1,3})\/100/g)]
+  const all = [...finalResultText.matchAll(/匹配度\s*(\d{1,3})\/100/g)]
   return all.length ? Number(all[all.length - 1][1]) : null
 })()
 let hasScore = false
 let hitCount = null
 let effective = 0
 if (lookup) {
-  const text = results.get(lookup.callId) || ''
+  const text = finalResultText
   hasScore = text.includes('匹配度')
   const m = text.match(/(?:下面列出|过线候选数)\s*(\d+)\s*条/) || text.match(/(?:命中|候选)\s*(\d+)\s*条/)
   hitCount = m ? Number(m[1]) : null
@@ -110,7 +114,11 @@ if (lookup) {
   effective = blocks
     .map((b) => ({ score: Number((b.match(/相似度\s*([0-9.]+)/) || [])[1] || NaN), path: (b.match(/([A-Za-z]:[\\/][^\n]*?\.(?:md|txt|json))/) || [])[1] }))
     .filter((x) => x.path && x.score >= HIT_MIN_SEED)
-    .filter((x) => reads.some((r) => String(r.args?.path || '') === x.path && !String(results.get(r.callId) || '').trim().startsWith('Error')))
+    .filter((x) => reads.some((r) => {
+      if (String(r.args?.path || '') !== x.path) return false
+      const out = String(results.get(r.callId) || '').trim()
+      return out.length > 0 && !out.startsWith('Error')
+    }))
     .length
   if (hitCount === null) problems.push('检索结果里没有「候选 N 条」，可能是工具报错')
   if (hitCount > 0 && !hasScore) problems.push('向量返回缺参考分')
@@ -157,7 +165,8 @@ if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== 
   const bare = [...answer.matchAll(/(?:^|[^A-Za-z]:[\\/])([\u4e00-\u9fa5A-Za-z0-9_.\-]+\.(?:md|txt|json|html))/g)]
     .map((m) => m[1])
     .filter((n) => !cited.some((f) => f.endsWith(n)))
-  const bareMissing = [...new Set(bare)].filter((n) => !candidates.some((c) => String(c).endsWith('/' + n) || String(c).endsWith('\\' + n)))
+  const readPaths = reads.map((r) => String(r.args?.path || ''))
+  const bareMissing = [...new Set(bare)].filter((n) => ![...candidates, ...readPaths].some((c) => String(c).endsWith('/' + n) || String(c).endsWith('\\' + n)))
   if (bareMissing.length > 0) problems.push(`硬错误：引用的文件名在候选里找不到 ${bareMissing.slice(0, 3).join('，')}`)
 }
 

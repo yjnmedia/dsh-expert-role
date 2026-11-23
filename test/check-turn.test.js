@@ -113,3 +113,14 @@ test('边界 73 分（60–80）：第一句写明资料不足，算通过', () 
   const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-73-gap.jsonl')], { encoding: 'utf8' })
   assert.match(out, /✓ 通过/)
 })
+
+test('同轮重查：按最终答复依据的那次检索算分（75 而非 30）', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-recheck-final.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+  assert.doesNotMatch(out, /匹配度 30/)
+})
+
+test('候选外补读、只写裸文件名，不算硬错误', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-bare-supplement.jsonl')], { encoding: 'utf8' })
+  assert.doesNotMatch(out, /不存在的文件/)
+})
