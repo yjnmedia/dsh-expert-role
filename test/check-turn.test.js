@@ -67,3 +67,17 @@ test('60–80 档没说明资料不足，判不合格', () => {
   assert.equal(code, 1, '应判未通过')
   assert.match(out, /没说明资料不足/, '要指出中档没说明不足')
 })
+
+test('高分但引用不存在的文件，判硬错误', () => {
+  const fixture = join(here, 'fixtures', 'turn-hard-missing-file.jsonl')
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  } catch (error) {
+    out = String(error.stdout || '')
+    code = error.status
+  }
+  assert.equal(code, 1, '应判未通过')
+  assert.match(out, /硬错误：引用了不存在的文件/, '要指出引用不存在')
+})

@@ -142,6 +142,13 @@ if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== 
   problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
 }
 
+// 第 6 条：硬错误 A —— 回答里引用的文件路径不存在（GPT 05:34：先定硬错误口径并验高分反例）。
+{
+  const cited = [...answerTextEarly().matchAll(/([A-Za-z]:[\\/][^\n，。；、）)]*?\.(?:md|txt|json|html))/g)].map((m) => m[1])
+  const missing = [...new Set(cited)].filter((f) => { try { return !fs.existsSync(f) } catch { return false } })
+  if (missing.length > 0) problems.push(`硬错误：引用了不存在的文件 ${missing.slice(0, 3).join('，')}`)
+}
+
 // 第 5 条：回答里直接断言「库里没有」，但本轮没有成功的检索结果 → 缺检索依据。
 const answerText = answerTextEarly()
 const ASSERT_RE = /(?:资料库|专家库|库里|库中)[^。；！？\n]{0,20}(?:没有|并未|未)[^。；！？\n]{0,24}(?:覆盖|收录|相关|这个主题|这条|这块)/
