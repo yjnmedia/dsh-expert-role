@@ -141,7 +141,7 @@ test('交付条数按截断后的列表算，显示与 count 一致', async () =
   const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
   const out = await tools.lookup_expert_knowledge.execute({ query: '资料' }, {})
   assert.equal(out.count, 8, '最多交付 8 条')
-  assert.match(out.text, /命中 \d+ 条（相似度/)
+  assert.match(out.text, /过线候选数 \d+ 条（相似度/)
   assert.equal((out.text.match(/读 /g) ?? []).length, 8, '显示条数与 count 一致')
 })
 
