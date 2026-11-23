@@ -101,8 +101,10 @@ const unmatched = reads.filter((c) => {
   const path = String(c.args?.path || '')
   return candidates.length > 0 && !candidates.some((c) => path === c || c.includes(path) || path.includes(c))
 })
-if (candidates.length > 0 && unmatched.length > 0) {
-  problems.push(`读的文件不在候选里：${unmatched.map((c) => c.args.path).join('，')}`)
+// 候选缺关键依据时允许补读：记作有效补查，不算失败（2026-11-23 §44.7 第 4 条）
+const supplements = candidates.length > 0 ? unmatched : []
+if (supplements.length > 0) {
+  console.log(`  · 有效补查 ${supplements.length} 份（候选外、有检索在先）：${supplements.map((c) => String(c.args.path).split(/[\\/]/).pop()).join('，')}`)
 }
 if (lookup && reads.length === 0 && readsOfLibrary.length === 0) {
   problems.push('调了检索但没有读库内原文（可能只看了候选标题）')

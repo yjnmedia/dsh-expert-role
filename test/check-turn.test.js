@@ -26,3 +26,9 @@ test('没有覆盖断言时不误报', () => {
   const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
   assert.doesNotMatch(out, /覆盖断言缺检索依据/)
 })
+test('候选缺依据时允许补读，不算失败', () => {
+  const fixture = join(here, 'fixtures', 'turn-supplement.jsonl')
+  const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  assert.match(out, /有效补查 1 份/, '补读要记为有效补查')
+  assert.match(out, /✓ 通过/, '补读不应判失败')
+})
