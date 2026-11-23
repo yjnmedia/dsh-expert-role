@@ -40,7 +40,7 @@ test('lookup 命中时带参考分，且不因未声明变量报错', async (t) 
   const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find(
     (tool) => tool.name === 'lookup_expert_knowledge',
   )
-  const result = await lookup.execute({ query: '行高' })
+  const result = await lookup.execute({ query: '行高', confirmLow: true })
   assert.ok(result.count > 0, '应当命中')
   assert.match(result.text, /匹配度 48\/100（测试）/)
 })
@@ -88,4 +88,16 @@ test('限定 expert 时，匹配度按本次交付候选重算，不带全库 to
   const result = await lookup.execute({ query: '行高', expert: 'demo' })
   assert.match(result.text, /匹配度 80\/100（测试）/, '应当是 0.66 换算的 80 分')
   assert.ok(!result.text.includes('匹配度 100'), '不能显示全库 0.82 换算的 100 分')
+})
+
+test('低于 60 且未确认时不发候选，只回分数与「先问」提示', async (t) => {
+  const library = await tempLibrary(t)
+  await makeLibraryWithDemo(library)
+  const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find((x) => x.name === 'lookup_expert_knowledge')
+  const gated = await lookup.execute({ query: '行高' })
+  assert.equal(gated.count, 0, '低分未确认不发候选')
+  assert.equal(gated.gated, true)
+  assert.match(gated.text, /本次不返回候选/)
+  assert.match(gated.text, /confirmLow: true/)
+  assert.doesNotMatch(gated.text, /^    读 /m, '不应给出可读路径')
 })

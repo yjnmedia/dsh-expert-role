@@ -112,7 +112,7 @@ test('同一份资料从语义、主题、索引三条路进来只算一条候�
     }),
   }
   const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
-  const out = await tools.lookup_expert_knowledge.execute({ query: '输出排版' }, {})
+  const out = await tools.lookup_expert_knowledge.execute({ query: '输出排版', confirmLow: true }, {})
   assert.equal(out.count, 1, '三条来源指向同一目录，只能算 1 条')
   assert.equal((out.text.match(/读 /g) ?? []).length, 1, '只应给出一条可读路径')
   assert.ok(abs)
