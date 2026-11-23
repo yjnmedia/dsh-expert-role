@@ -72,3 +72,20 @@ test('lookup 命中时写一条 kind:lookup 的 trace', async (t) => {
   assert.equal(hit.hits, 1)
   assert.equal(hit.reminded, false)
 })
+
+test('限定 expert 时，匹配度按本次交付候选重算，不带全库 top1', async (t) => {
+  const library = await tempLibrary(t)
+  await makeLibraryWithDemo(library)
+  const retrieve = async () => ({
+    mode: 'vector',
+    lowConfidence: false,
+    close: false,
+    top1: 0.82,
+    top2: 0.8,
+    top: [{ expert: 'demo', title: '正文行高与字号', rel: 'references/a.md', score: 0.66, summary: '行高与字号口径' }],
+  })
+  const lookup = createToolDefinitions(library, { retrieve }).find((tool) => tool.name === 'lookup_expert_knowledge')
+  const result = await lookup.execute({ query: '行高', expert: 'demo' })
+  assert.match(result.text, /匹配度 67\/100（测试）/, '应当是 0.66 换算的 67 分')
+  assert.ok(!result.text.includes('匹配度 97'), '不能显示全库 0.82 换算的 97 分')
+})

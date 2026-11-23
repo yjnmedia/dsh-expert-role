@@ -78,18 +78,17 @@ test('同一回合只提醒一次，已查过专家库就不再提醒', async ()
   dispose()
 })
 
-test('没有命中任何专家时不动消息，也不 steer', async () => {
+test('没命中任何专家时也给一句通用提醒，但不点名专家', async () => {
   const { library } = await fixture()
   const ctx = fakeCtx()
   const dispose = registerTriggerHooks(ctx, library, { consultState })
-  let steered = 0
-  const agent = { session: { id: 'session-c' }, steer: () => { steered += 1 } }
+  const agent = { session: { id: 'session-c' }, steer: () => {} }
   const pre = ctx.listeners.get('agent/pre-step')
   const decision = await pre({ agent, turn: 1 }, async () => ({ kind: 'enter', messages: [userMessage('今天天气怎么样')] }))
-  assert.equal(decision.messages.length, 1)
-  // 0.5.0 起不再注册 turn-stopping 去 steer，避免打断模型自己的节奏
+  const text = decision.messages.at(-1).content[0].text
+  assert.match(text, /可能要用到专家库/, '没命中专家也要提醒一次')
+  assert.doesNotMatch(text, /expert: "/, '不点名具体专家')
   assert.equal(ctx.listeners.has('agent/turn-stopping'), false)
-  assert.equal(steered, 0)
   dispose()
 })
 
