@@ -76,3 +76,44 @@ test('provider 返回的正文一定带兜底说明，且不重复追加', async
   assert.ok(definition.content.includes('资料库没覆盖时'))
   assert.equal(definition.content.split(MISSING_GUIDE).length, 2)
 })
+
+test('同一份资料从语义、主题、索引三条路进来只算一条候选', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'expert-dedupe-'))
+  const library = new ExpertLibrary(root)
+  await library.ensureRoot()
+  await mkdir(join(root, 'ui-design', 'references', 'ergonomics'), { recursive: true })
+  await writeFile(join(root, 'ui-design', 'references', 'ergonomics', 'README.md'), '# 人体工学\n正文', 'utf8')
+  await writeFile(
+    join(root, 'ui-design', 'SKILL.md'),
+    ['---', 'name: expert-ui-design', 'description: 界面资料库', '---', '', '# 界面', ''].join('\n'),
+    'utf8',
+  )
+  await writeFile(
+    join(root, 'ui-design', 'manifest.json'),
+    JSON.stringify({
+      id: 'ui-design',
+      title: '界面',
+      description: '界面资料库',
+      topics: [{ id: 'output', title: '输出排版', whenToUse: '写正文时', files: ['references/ergonomics'] }],
+    }, null, 2),
+    'utf8',
+  )
+  await writeFile(
+    join(root, 'ui-design', 'references', 'index.md'),
+    ['| 资料 | 路径 | 一句话 |', '|---|---|---|', '| 人体工学 | `references/ergonomics` | 输出排版 |'].join('\n'),
+    'utf8',
+  )
+  const abs = join(root, 'ui-design', 'references', 'ergonomics')
+  const hooks = {
+    retrieve: async () => ({
+      top: [{ expert: 'ui-design', rel: 'references/ergonomics', title: '人体工学', summary: '', score: 0.6 }],
+      all: [{ expert: 'ui-design', rel: 'references/ergonomics', title: '人体工学', summary: '', score: 0.6 }],
+      mode: 'vector', top1: 0.6, top2: 0.4,
+    }),
+  }
+  const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
+  const out = await tools.lookup_expert_knowledge.execute({ query: '输出排版' }, {})
+  assert.equal(out.count, 1, '三条来源指向同一目录，只能算 1 条')
+  assert.equal((out.text.match(/读 /g) ?? []).length, 1, '只应给出一条可读路径')
+  assert.ok(abs)
+})
