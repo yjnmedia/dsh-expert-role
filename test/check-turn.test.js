@@ -124,3 +124,14 @@ test('候选外补读、只写裸文件名，不算硬错误', () => {
   const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-bare-supplement.jsonl')], { encoding: 'utf8' })
   assert.doesNotMatch(out, /不存在的文件/)
 })
+
+test('边界 59 分（<60）：第一句先问，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-59-ask.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+})
+
+test('边界 81 分（>80）：直出且不要求写资料不足，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-81-direct.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+  assert.doesNotMatch(out, /没说明资料不足/)
+})
