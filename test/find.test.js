@@ -117,3 +117,75 @@ test('同一份资料从语义、主题、索引三条路进来只算一条候�
   assert.equal((out.text.match(/读 /g) ?? []).length, 1, '只应给出一条可读路径')
   assert.ok(abs)
 })
+
+test('交付条数按截断后的列表算，显示与 count 一致', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'expert-trunc-'))
+  const library = new ExpertLibrary(root)
+  await library.ensureRoot()
+  await mkdir(join(root, 'ui-design', 'references'), { recursive: true })
+  await writeFile(
+    join(root, 'ui-design', 'SKILL.md'),
+    ['---', 'name: expert-ui-design', 'description: 界面', '---', '', '# 界面', ''].join('\n'),
+    'utf8',
+  )
+  const docs = Array.from({ length: 10 }, (_, i) => ({
+    expert: 'ui-design',
+    rel: `references/d${i}.md`,
+    title: `资料${i}`,
+    summary: '',
+    score: 0.9 - i * 0.01,
+  }))
+  for (const d of docs) await writeFile(join(root, 'ui-design', d.rel), '# x', 'utf8')
+  await writeFile(join(root, 'ui-design', 'manifest.json'), JSON.stringify({ id: 'ui-design', title: '界面', description: 'x', topics: [] }))
+  const hooks = { retrieve: async () => ({ top: docs, all: docs, mode: 'vector', top1: 0.9, top2: 0.89 }) }
+  const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
+  const out = await tools.lookup_expert_knowledge.execute({ query: '资料' }, {})
+  assert.equal(out.count, 8, '最多交付 8 条')
+  assert.match(out.text, /候选 8 条/)
+  assert.equal((out.text.match(/读 /g) ?? []).length, 8, '显示条数与 count 一致')
+})
+
+test('没有 README 的目录：目录与主题指向同一入口只算一条', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'expert-noreadme-'))
+  const library = new ExpertLibrary(root)
+  await library.ensureRoot()
+  await mkdir(join(root, 'ui-design', 'references', 'bundle'), { recursive: true })
+  await writeFile(join(root, 'ui-design', 'references', 'bundle', 'a.md'), '# a', 'utf8')
+  await writeFile(
+    join(root, 'ui-design', 'SKILL.md'),
+    ['---', 'name: expert-ui-design', 'description: 界面', '---', '', '# 界面', ''].join('\n'),
+    'utf8',
+  )
+  await writeFile(
+    join(root, 'ui-design', 'manifest.json'),
+    JSON.stringify({ id: 'ui-design', title: '界面', description: 'x', topics: [{ id: 'b', title: '打包资料', whenToUse: '看打包', files: ['references/bundle'] }] }),
+  )
+  const doc = { expert: 'ui-design', rel: 'references/bundle', title: '打包资料', summary: '', score: 0.7 }
+  const hooks = { retrieve: async () => ({ top: [doc], all: [doc], mode: 'vector', top1: 0.7, top2: 0.6 }) }
+  const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
+  const out = await tools.lookup_expert_knowledge.execute({ query: '打包资料' }, {})
+  assert.equal(out.count, 1, '目录与主题同一入口只算一条')
+})
+
+test('目录与已登记的独立子文件不合并', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'expert-subfile-'))
+  const library = new ExpertLibrary(root)
+  await library.ensureRoot()
+  await mkdir(join(root, 'ui-design', 'references', 'bundle'), { recursive: true })
+  await writeFile(join(root, 'ui-design', 'references', 'bundle', 'README.md'), '# r', 'utf8')
+  await writeFile(join(root, 'ui-design', 'references', 'bundle', 'detail.md'), '# d', 'utf8')
+  await writeFile(
+    join(root, 'ui-design', 'SKILL.md'),
+    ['---', 'name: expert-ui-design', 'description: 界面', '---', '', '# 界面', ''].join('\n'),
+    'utf8',
+  )
+  await writeFile(join(root, 'ui-design', 'manifest.json'), JSON.stringify({ id: 'ui-design', title: '界面', description: 'x', topics: [] }))
+  const docs = [
+    { expert: 'ui-design', rel: 'references/bundle', title: '打包', summary: '', score: 0.8 },
+    { expert: 'ui-design', rel: 'references/bundle/detail.md', title: '细节', summary: '', score: 0.7 },
+  ]
+  const hooks = { retrieve: async () => ({ top: docs, all: docs, mode: 'vector', top1: 0.8, top2: 0.7 }) }
+  const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
+  const out = await tools.lookup_expert_knowledge.execute({ query: '打包' }, {})
+  assert.equal(out.count, 2, '目录与独立子文件是两份，不合并')
+})
