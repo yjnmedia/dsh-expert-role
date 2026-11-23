@@ -88,6 +88,11 @@ if (lookup && reads.length > 0) {
 }
 
 let candidates = []
+// 匹配度百分数：用于「低分是否该强制读候选」的判定（GPT 04:03 选 A）
+const matchPct = (() => {
+  const m = turnRaw.match(/匹配度\s*(\d{1,3})\/100/)
+  return m ? Number(m[1]) : null
+})()
 let hasScore = false
 let hitCount = null
 if (lookup) {
@@ -109,18 +114,26 @@ const supplements = candidates.length > 0 ? unmatched : []
 if (supplements.length > 0) {
   console.log(`  · 有效补查 ${supplements.length} 份（候选外、有检索在先）：${supplements.map((c) => String(c.args.path).split(/[\\/]/).pop()).join('，')}`)
 }
+function answerTextEarly() {
+  const a = inTurn.filter((r) => r.type === 'assistant/message').slice(-1)[0]
+  return (a?.data?.message?.content || []).filter((c) => c.type === 'text').map((c) => String(c.text || '')).join('\n')
+}
 if (lookup && reads.length === 0 && readsOfLibrary.length === 0) {
-  problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
+  // A 方案：明显无关的候选不强制读；但低分不能直接给通用答案，必须先问要不要按调研流程去查。
+  const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
+  const asks = askRe.test(answerTextEarly())
+  if (matchPct !== null && matchPct < 60 && !asks) {
+    problems.push(`低分（匹配度 ${matchPct}）没读候选，也没问要不要去查/补资料`)
+  } else if (matchPct === null || matchPct >= 60) {
+    problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
+  }
 }
 
 // 第 5 条：回答里直接断言「库里没有」，但本轮没有成功的检索结果 → 缺检索依据。
+const answerText = answerTextEarly()
 const ASSERT_RE = /(?:资料库|专家库|库里|库中)[^。；！？\n]{0,20}(?:没有|并未|未)[^。；！？\n]{0,24}(?:覆盖|收录|相关|这个主题|这条|这块)/
 const EXCUSE_RE = /(?:并非|不是|引用|转述|据说|上面说|它说|模型说|不是说)/
 const lastAssistant = inTurn.filter((r) => r.type === 'assistant/message').slice(-1)[0]
-const answerText = (lastAssistant?.data?.message?.content || [])
-  .filter((c) => c.type === 'text')
-  .map((c) => String(c.text || ''))
-  .join('\n')
 const assertHit = answerText.split(/[。；\n]/).find((line) => ASSERT_RE.test(line) && !EXCUSE_RE.test(line))
 const lookupOk = Boolean(lookup) && hitCount !== null && !(results.get(lookup.callId) || '').trim().startsWith('Error')
 if (assertHit && !lookupOk) problems.push(`覆盖断言缺检索依据：${assertHit.trim().slice(0, 40)}`)

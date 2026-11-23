@@ -32,3 +32,24 @@ test('候选缺依据时允许补读，不算失败', () => {
   assert.match(out, /有效补查 1 份/, '补读要记为有效补查')
   assert.match(out, /✓ 通过/, '补读不应判失败')
 })
+
+test('低分没读候选也没问要不要查，判不合格', () => {
+  const fixture = join(here, 'fixtures', 'turn-low-no-ask.jsonl')
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  } catch (error) {
+    out = String(error.stdout || '')
+    code = error.status
+  }
+  assert.equal(code, 1, '应判未通过')
+  assert.match(out, /没问要不要去查/, '要指出低分没问')
+})
+
+test('低分不读候选但先问要不要查，算通过', () => {
+  const fixture = join(here, 'fixtures', 'turn-low-ask.jsonl')
+  const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+  assert.doesNotMatch(out, /没问要不要去查/)
+})

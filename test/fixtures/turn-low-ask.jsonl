@@ -1,0 +1,4 @@
+{"type":"turn/start","seq":1,"data":{"turn":1}}
+{"type":"tool/call","seq":2,"data":{"turn":1,"callId":"c1","name":"lookup_expert_knowledge","arguments":"{\"query\":\"安卓 12 的权限怎么申请\"}"}}
+{"type":"tool/result","seq":3,"data":{"turn":1,"message":{"toolCallId":"c1","content":[{"type":"text","text":"匹配度 22/100（测试）\n下面列出 5 条供核对（目录也算一条）。\n- [ui-interaction] 工作台 UI 优化方案\n    读 E:/000Dev/AIExperts/a.md"}]}}}
+{"type":"assistant/message","seq":4,"data":{"turn":1,"message":{"content":[{"type":"text","text":"Android 12 的权限分成两类：普通运行时权限和特殊权限，要不要我按调研流程去查一份安卓权限的资料？"}]}}}
