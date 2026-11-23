@@ -54,7 +54,7 @@ test('低分不读候选但先问要不要查，算通过', () => {
   assert.doesNotMatch(out, /没先问要不要去查/)
 })
 
-test('51–67 档没说明资料不足，判不合格', () => {
+test('60–80 档没说明资料不足，判不合格', () => {
   const fixture = join(here, 'fixtures', 'turn-mid-no-gap.jsonl')
   let out = ''
   let code = 0
@@ -97,9 +97,19 @@ test('中档首句写明资料不足，算通过', () => {
   assert.match(out, /✓ 通过/)
 })
 
-test('>67 档不要求写资料不足', () => {
+test('>80 档不要求写资料不足', () => {
   const fixture = join(here, 'fixtures', 'turn-high-no-gap.jsonl')
   const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
   assert.match(out, /✓ 通过/)
   assert.doesNotMatch(out, /没说明资料不足/)
+})
+
+test('边界 55 分（<60）：第一句先问，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-55-ask.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+})
+
+test('边界 73 分（60–80）：第一句写明资料不足，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-73-gap.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
 })

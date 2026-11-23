@@ -8,8 +8,8 @@ const vector = (top1) => ({ top1, mode: 'vector' })
 test('向量分可用时输出参考分，且按 p_hit 公式取整', () => {
   const note = matchScoreNote(vector(0.6))
   assert.match(note, RE)
-  // p_hit = 1/(1+exp(10.54-17.05*0.6)) = 0.4231 → 42
-  assert.equal(note, '匹配度 42/100（测试）')
+  // 重锚定后：s=0.62→60、0.66→80；s=0.6 → 48
+  assert.equal(note, '匹配度 48/100（测试）')
 })
 
 test('分数越高参考分越高，且落在 0-100', () => {
@@ -41,11 +41,11 @@ test('文案不出现「可信」「正确」这类结论词', () => {
 })
 
 test('三档：<60 要先问用户、60–80 要说明不足、>80 可直出', () => {
-  assert.match(tierNote(vector(0.507)), /^档位：<51（13\/100）/)
+  assert.match(tierNote(vector(0.507)), /^档位：<60（9\/100）/)
   assert.match(tierNote(vector(0.507)), /再问用户要不要按调研流程去查/)
-  assert.match(tierNote(vector(0.653)), /^档位：51–67（64\/100）/)
+  assert.match(tierNote(vector(0.653)), /^档位：60–80（77\/100）/)
   assert.match(tierNote(vector(0.653)), /资料不足，缺/)
-  assert.match(tierNote(vector(0.847)), /^档位：>67（98\/100）/)
+  assert.match(tierNote(vector(0.847)), /^档位：>80（100\/100）/)
   assert.match(tierNote(vector(0.847)), /置信度未评估/)
 })
 

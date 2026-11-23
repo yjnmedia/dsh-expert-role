@@ -42,7 +42,7 @@ test('lookup 命中时带参考分，且不因未声明变量报错', async (t) 
   )
   const result = await lookup.execute({ query: '行高' })
   assert.ok(result.count > 0, '应当命中')
-  assert.match(result.text, /匹配度 42\/100（测试）/)
+  assert.match(result.text, /匹配度 48\/100（测试）/)
 })
 
 test('词法回退时不带参考分', async (t) => {
@@ -86,6 +86,6 @@ test('限定 expert 时，匹配度按本次交付候选重算，不带全库 to
   })
   const lookup = createToolDefinitions(library, { retrieve }).find((tool) => tool.name === 'lookup_expert_knowledge')
   const result = await lookup.execute({ query: '行高', expert: 'demo' })
-  assert.match(result.text, /匹配度 67\/100（测试）/, '应当是 0.66 换算的 67 分')
-  assert.ok(!result.text.includes('匹配度 97'), '不能显示全库 0.82 换算的 97 分')
+  assert.match(result.text, /匹配度 80\/100（测试）/, '应当是 0.66 换算的 80 分')
+  assert.ok(!result.text.includes('匹配度 100'), '不能显示全库 0.82 换算的 100 分')
 })
