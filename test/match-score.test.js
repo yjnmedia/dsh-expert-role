@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { matchScoreNote } from '../lib/tools.js'
+import { matchScoreNote, tierNote } from '../lib/tools.js'
 
 const RE = /^匹配度 \d+\/100（测试）$/
 const vector = (top1) => ({ top1, mode: 'vector' })
@@ -38,4 +38,18 @@ test('文案不出现「可信」「正确」这类结论词', () => {
   assert.ok(!note.includes('可信'), '不应把相似度说成可信')
   assert.ok(!note.includes('正确'), '不应把相似度说成正确')
   assert.ok(note.includes('测试'), '必须标明是测试值')
+})
+
+test('三档：<60 要先问用户、60–80 要说明不足、>80 可直出', () => {
+  assert.match(tierNote(vector(0.507)), /^档位：<60（13\/100）/)
+  assert.match(tierNote(vector(0.507)), /问用户要不要去查或补资料/)
+  assert.match(tierNote(vector(0.653)), /^档位：60–80（64\/100）/)
+  assert.match(tierNote(vector(0.653)), /缺哪块/)
+  assert.match(tierNote(vector(0.847)), /^档位：>80（98\/100）/)
+  assert.match(tierNote(vector(0.847)), /置信度未评估/)
+})
+
+test('三档：词法模式与无分数不出档位', () => {
+  assert.equal(tierNote({ top1: 0.9, mode: 'lexical' }), '')
+  assert.equal(tierNote(null), '')
 })
