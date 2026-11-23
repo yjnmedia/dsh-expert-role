@@ -2,4 +2,4 @@
 {"type": "tool/result", "seq": 2, "data": {"turn": 1, "message": {"toolCallId": "c1", "content": [{"type": "text", "text": "匹配度 47/100（测试）\n找到相关资料，尚未核对。\n候选 1 条（目录也算一条）。先读下面这几份，再回答；引用时写出文件名。\n- [ui-design] 组件清单\n    读 E:/root/ui-design/references/a.md"}]}}}
 {"type": "tool/call", "seq": 3, "data": {"turn": 1, "callId": "c2", "name": "ops_inspect_local_file", "arguments": "{\"path\":\"E:/root/ui-design/references/b.md\"}"}}
 {"type": "tool/result", "seq": 4, "data": {"turn": 1, "message": {"toolCallId": "c2", "content": [{"type": "text", "text": "正文"}]}}}
-{"type": "assistant/message", "seq": 5, "data": {"turn": 1, "message": {"content": [{"type": "text", "text": "按 b.md 的做法，按钮统一 32 高。"}]}}}
+{"type": "assistant/message", "seq": 5, "data": {"turn": 1, "message": {"content": [{"type": "text", "text": "按 b.md 的做法，按钮统一 32 高。这是候选外的补读；要不要我按调研流程再查一份专门讲按钮尺寸的资料？"}]}}}

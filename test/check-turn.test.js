@@ -44,12 +44,26 @@ test('低分没读候选也没问要不要查，判不合格', () => {
     code = error.status
   }
   assert.equal(code, 1, '应判未通过')
-  assert.match(out, /没问要不要去查/, '要指出低分没问')
+  assert.match(out, /没先问要不要去查/, '要指出低分没问')
 })
 
 test('低分不读候选但先问要不要查，算通过', () => {
   const fixture = join(here, 'fixtures', 'turn-low-ask.jsonl')
   const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
   assert.match(out, /✓ 通过/)
-  assert.doesNotMatch(out, /没问要不要去查/)
+  assert.doesNotMatch(out, /没先问要不要去查/)
+})
+
+test('60–80 档没说明资料不足，判不合格', () => {
+  const fixture = join(here, 'fixtures', 'turn-mid-no-gap.jsonl')
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  } catch (error) {
+    out = String(error.stdout || '')
+    code = error.status
+  }
+  assert.equal(code, 1, '应判未通过')
+  assert.match(out, /没说明资料不足/, '要指出中档没说明不足')
 })

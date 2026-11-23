@@ -42,9 +42,9 @@ test('文案不出现「可信」「正确」这类结论词', () => {
 
 test('三档：<60 要先问用户、60–80 要说明不足、>80 可直出', () => {
   assert.match(tierNote(vector(0.507)), /^档位：<60（13\/100）/)
-  assert.match(tierNote(vector(0.507)), /问用户要不要去查或补资料/)
+  assert.match(tierNote(vector(0.507)), /再问用户要不要按调研流程去查/)
   assert.match(tierNote(vector(0.653)), /^档位：60–80（64\/100）/)
-  assert.match(tierNote(vector(0.653)), /缺哪块/)
+  assert.match(tierNote(vector(0.653)), /资料不足，缺/)
   assert.match(tierNote(vector(0.847)), /^档位：>80（98\/100）/)
   assert.match(tierNote(vector(0.847)), /置信度未评估/)
 })

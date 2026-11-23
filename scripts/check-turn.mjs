@@ -95,12 +95,20 @@ const matchPct = (() => {
 })()
 let hasScore = false
 let hitCount = null
+let effective = 0
 if (lookup) {
   const text = results.get(lookup.callId) || ''
   hasScore = text.includes('匹配度')
   const m = text.match(/(?:下面列出|过线候选数)\s*(\d+)\s*条/) || text.match(/(?:命中|候选)\s*(\d+)\s*条/)
   hitCount = m ? Number(m[1]) : null
   candidates = [...text.matchAll(/([A-Za-z]:[\\/][^\n]*?\.(?:md|txt|json))/g)].map((m2) => m2[1])
+  // 有效命中 = 相似度 ≥ 0.515 且本轮被实际读过；只列在候选里不算。
+  const blocks = String(text).split(/\n(?=\s*- \[)/).slice(1)
+  effective = blocks
+    .map((b) => ({ score: Number((b.match(/相似度\s*([0-9.]+)/) || [])[1] || NaN), path: (b.match(/([A-Za-z]:[\\/][^\n]*?\.(?:md|txt|json))/) || [])[1] }))
+    .filter((x) => x.path && x.score >= 0.515)
+    .filter((x) => reads.some((r) => String(r.args?.path || '') === x.path))
+    .length
   if (hitCount === null) problems.push('检索结果里没有「候选 N 条」，可能是工具报错')
   if (hitCount > 0 && !hasScore) problems.push('向量返回缺参考分')
 }
@@ -118,15 +126,20 @@ function answerTextEarly() {
   const a = inTurn.filter((r) => r.type === 'assistant/message').slice(-1)[0]
   return (a?.data?.message?.content || []).filter((c) => c.type === 'text').map((c) => String(c.text || '')).join('\n')
 }
-if (lookup && reads.length === 0 && readsOfLibrary.length === 0) {
-  // A 方案：明显无关的候选不强制读；但低分不能直接给通用答案，必须先问要不要按调研流程去查。
-  const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
-  const asks = askRe.test(answerTextEarly())
-  if (matchPct !== null && matchPct < 60 && !asks) {
-    problems.push(`低分（匹配度 ${matchPct}）没读候选，也没问要不要去查/补资料`)
-  } else if (matchPct === null || matchPct >= 60) {
-    problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
+// 分档检查（GPT 05:00 复核）：<60 无论读没读原文都要先问；60–80 要明说资料不足。
+const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
+const gapRe = /(?:资料不足|不够完整|不完整|不足以|缺少|缺.{0,4}(?:依据|资料|一块)|只覆盖|没覆盖|覆盖不全)/
+if (lookup && matchPct !== null && matchPct < 60) {
+  if (!askRe.test(answerTextEarly())) {
+    problems.push(`低分（匹配度 ${matchPct}）没先问要不要去查/补资料（读过原文也要先问）`)
   }
+} else if (lookup && matchPct !== null && matchPct <= 80) {
+  if (!gapRe.test(answerTextEarly())) {
+    problems.push(`中档（匹配度 ${matchPct}）没说明资料不足或缺哪一块`)
+  }
+}
+if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== null && matchPct >= 60) {
+  problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
 }
 
 // 第 5 条：回答里直接断言「库里没有」，但本轮没有成功的检索结果 → 缺检索依据。
@@ -139,7 +152,7 @@ const lookupOk = Boolean(lookup) && hitCount !== null && !(results.get(lookup.ca
 if (assertHit && !lookupOk) problems.push(`覆盖断言缺检索依据：${assertHit.trim().slice(0, 40)}`)
 
 const ok = problems.filter((p) => !p.includes('没有出现提醒')).length === 0
-console.log(`轮次 ${turn}：工具 ${ordered.length} 次，检索 ${lookup ? 1 : 0} 次，读库内文件 ${reads.length} 次，候选 ${candidates.length} 条，参考分 ${hasScore ? '有' : '无'}，提醒 ${reminded ? '有' : '无'}`)
+console.log(`轮次 ${turn}：工具 ${ordered.length} 次，检索 ${lookup ? 1 : 0} 次，读库内文件 ${reads.length} 次，候选 ${candidates.length} 条，参考分 ${hasScore ? '有' : '无'}，有效命中 ${effective} 条，提醒 ${reminded ? '有' : '无'}`)
 if (problems.length) {
   for (const p of problems) console.log(`  · ${p}`)
 }
