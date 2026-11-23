@@ -65,7 +65,10 @@ for (const r of inTurn) {
 
 const problems = []
 const turnText = inTurn.map((r) => JSON.stringify(r.data ?? '')).join('\n')
-const reminded = turnText.includes('expert reminder') || turnText.includes('先调 `lookup_expert_knowledge`')
+const startSeq = Math.min(...inTurn.map((r) => Number(r.seq)))
+const nextStart = rows.filter((r) => r.type === 'turn/start' && Number(r.seq) > startSeq).map((r) => Number(r.seq)).sort((a, b) => a - b)[0] ?? Infinity
+const turnRaw = rows.filter((r) => Number(r.seq) >= startSeq && Number(r.seq) < nextStart).map((r) => JSON.stringify(r)).join('\n')
+const reminded = turnRaw.includes('expert reminder') || turnRaw.includes('需查专家库时') || turnRaw.includes('可能要用到专家库')
 
 const lookup = ordered.find((c) => c.name === 'lookup_expert_knowledge')
 const reads = ordered.filter(
@@ -90,7 +93,7 @@ let hitCount = null
 if (lookup) {
   const text = results.get(lookup.callId) || ''
   hasScore = text.includes('匹配度')
-  const m = text.match(/候选\s*(\d+)\s*条/) || text.match(/命中\s*(\d+)\s*条/)
+  const m = text.match(/(?:下面列出|过线候选数)\s*(\d+)\s*条/) || text.match(/(?:命中|候选)\s*(\d+)\s*条/)
   hitCount = m ? Number(m[1]) : null
   candidates = [...text.matchAll(/([A-Za-z]:[\\/][^\n]*?\.(?:md|txt|json))/g)].map((m2) => m2[1])
   if (hitCount === null) problems.push('检索结果里没有「候选 N 条」，可能是工具报错')
