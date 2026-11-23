@@ -29,7 +29,7 @@ test('没有覆盖断言时不误报', () => {
 test('候选缺依据时允许补读，不算失败', () => {
   const fixture = join(here, 'fixtures', 'turn-supplement.jsonl')
   const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
-  assert.match(out, /有效补查 1 份/, '补读要记为有效补查')
+  assert.match(out, /读库内文件 1 次/, '候选外补读要计进已读')
   assert.match(out, /✓ 通过/, '补读不应判失败')
 })
 
@@ -54,7 +54,7 @@ test('低分不读候选但先问要不要查，算通过', () => {
   assert.doesNotMatch(out, /没先问要不要去查/)
 })
 
-test('60–80 档没说明资料不足，判不合格', () => {
+test('51–67 档没说明资料不足，判不合格', () => {
   const fixture = join(here, 'fixtures', 'turn-mid-no-gap.jsonl')
   let out = ''
   let code = 0
@@ -80,4 +80,26 @@ test('高分但引用不存在的文件，判硬错误', () => {
   }
   assert.equal(code, 1, '应判未通过')
   assert.match(out, /硬错误：引用了不存在的文件/, '要指出引用不存在')
+})
+
+test('低档先作答、末尾才问，仍判不合格', () => {
+  const fixture = join(here, 'fixtures', 'turn-low-ask-late.jsonl')
+  let out = ''
+  let code = 0
+  try { out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' }) } catch (e) { out = String(e.stdout || ''); code = e.status }
+  assert.equal(code, 1)
+  assert.match(out, /第一句没先问/)
+})
+
+test('中档首句写明资料不足，算通过', () => {
+  const fixture = join(here, 'fixtures', 'turn-mid-gap.jsonl')
+  const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+})
+
+test('>67 档不要求写资料不足', () => {
+  const fixture = join(here, 'fixtures', 'turn-high-no-gap.jsonl')
+  const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+  assert.doesNotMatch(out, /没说明资料不足/)
 })
