@@ -3,6 +3,11 @@
 - `scripts/check-turn.mjs` 固化 A 方案（GPT 11-24 04:03）：匹配度 `<60` 且本轮没读库内原文时，回答里必须出现「要不要…去查/补/按调研流程」这类问句；否则判「低分没读候选，也没问要不要去查」。明显无关的候选仍不强制读。
 - 新增两条 fixture 与用例：低分未问（判不合格）、低分先问（判通过）。check-turn 用例 5 条。
 
+## 2.3.54
+
+- 低分（<60）继续查不再看模型传的 `confirmLow`，改由宿主看到的用户原话授权：`lib/low-gate.js` 在 `agent/pre-step` 收到用户消息时，命中「去查／补一下／可以查／同意…」才记 15 分钟授权；`lookup_expert_knowledge` 的 gating 只认这个授权。
+- 真机验证：未授权 → `count=0`、`gated=true`；`noteUserText` 模拟用户说「去查」后 → `count=5`。287 测试 + 8 视图冒烟过。
+
 ## 2.3.53
 
 - 低于 60 分（匹配度）时 `lookup_expert_knowledge` 不再返回候选与正文，只回「匹配度 + 本次不返回候选 + 先问用户要不要去查」；用户同意后带 `confirmLow: true` 重查才放行。

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ExpertLibrary } from '../lib/library.js'
+import { noteUserText, resetLowGate } from '../lib/low-gate.js'
 import { createToolDefinitions } from '../lib/tools.js'
 
 // 这条用例跑的是「工具真的被调用时」的路径：
@@ -40,7 +41,8 @@ test('lookup 命中时带参考分，且不因未声明变量报错', async (t) 
   const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find(
     (tool) => tool.name === 'lookup_expert_knowledge',
   )
-  const result = await lookup.execute({ query: '行高', confirmLow: true })
+  noteUserText('', '去查')
+  const result = await lookup.execute({ query: '行高' })
   assert.ok(result.count > 0, '应当命中')
   assert.match(result.text, /匹配度 48\/100（测试）/)
 })
@@ -93,11 +95,22 @@ test('限定 expert 时，匹配度按本次交付候选重算，不带全库 to
 test('低于 60 且未确认时不发候选，只回分数与「先问」提示', async (t) => {
   const library = await tempLibrary(t)
   await makeLibraryWithDemo(library)
+  resetLowGate()
   const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find((x) => x.name === 'lookup_expert_knowledge')
   const gated = await lookup.execute({ query: '行高' })
   assert.equal(gated.count, 0, '低分未确认不发候选')
   assert.equal(gated.gated, true)
   assert.match(gated.text, /本次不返回候选/)
-  assert.match(gated.text, /confirmLow: true/)
+  assert.match(gated.text, /用户在对话里明确说「去查／补一下」/)
   assert.doesNotMatch(gated.text, /^    读 /m, '不应给出可读路径')
+})
+
+test('用户原话里的「去查」才解锁低分候选', async (t) => {
+  const library = await tempLibrary(t)
+  await makeLibraryWithDemo(library)
+  const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find((x) => x.name === 'lookup_expert_knowledge')
+  resetLowGate()
+  noteUserText('', '去查')
+  const open = await lookup.execute({ query: '行高' })
+  assert.ok(open.count > 0, '用户点头后应放行')
 })
