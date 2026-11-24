@@ -88,7 +88,7 @@ test('低档先作答、末尾才问，仍判不合格', () => {
   let code = 0
   try { out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' }) } catch (e) { out = String(e.stdout || ''); code = e.status }
   assert.equal(code, 1)
-  assert.match(out, /第一句没先问/)
+  assert.match(out, /开头没先问/)
 })
 
 test('中档首句写明资料不足，算通过', () => {

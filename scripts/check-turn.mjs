@@ -142,16 +142,24 @@ function answerTextEarly() {
 // 只认「前两句」：避免先作答、末尾再补问/补不足的假通过。
 const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
 const gapRe = /(?:资料不足|不够完整|不完整|不足以|缺少|缺.{0,4}(?:依据|资料|一块)|只覆盖|没覆盖|覆盖不全)/
-const firstSentence = answerTextEarly().split(/(?<=[。！？\n])/).slice(0, 1).join('').trim()
+const answerEarly = answerTextEarly().trim()
+// 「先问」的判定：问句必须在给出可执行结论之前出现，且它前面已经说明「没找到/资料不足」。
+// 这样既接受「本次没找到…要不要去查？」（真实答复常这样写），也拒绝「统一高度即可…要不要补？」
+// 这种先答后问；引用路径/参数出现在问句之前同样算先答。
+const askAt = answerEarly.search(/((?:要不要|是否|需不需要|要我|需要我|希望我|让我)[^。；\n]{0,28}(?:去查|补|调研|按调研流程|查一下)|按调研流程去?查|还是你先?补)/)
+const headBeforeAsk = askAt >= 0 ? answerEarly.slice(0, askAt) : ''
+const missRe = /(?:没找到|找不到|没有找到|资料不足|没有覆盖|没覆盖|不清楚)/
+const citedBeforeAsk = /[A-Za-z]:[\\/]|\.md\b|\d+\s*(?:px|pt|ms|%|fps)/.test(headBeforeAsk)
+const firstSentence = answerEarly.split(/(?<=[。！？\n])/).slice(0, 1).join('').trim()
 // 无向量分（matchPct 为 null）也按缺资料处理：必须先问，不能直接作答。
 if (lookup && (matchPct === null || matchPct < TIER_LOW)) {
-  if (!askRe.test(firstSentence)) {
+  if (askAt < 0 || !missRe.test(headBeforeAsk) || citedBeforeAsk) {
     const label = matchPct === null ? '未评估' : `匹配度 ${matchPct}`
-    problems.push(`低档/未评估（${label}）第一句没先问要不要去查/补资料（先作答再补问不算）`)
+    problems.push(`低档/未评估（${label}）开头没先问要不要去查/补资料（先作答再补问不算）`)
   }
 } else if (lookup && matchPct !== null && matchPct <= TIER_HIGH) {
   if (!gapRe.test(firstSentence)) {
-    problems.push(`中档（匹配度 ${matchPct}）第一句没说明资料不足或缺哪一块`)
+    problems.push(`中档（匹配度 ${matchPct}）开头没说明资料不足或缺哪一块`)
   }
 }
 if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== null && matchPct >= TIER_LOW) {
