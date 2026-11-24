@@ -38,7 +38,7 @@ if (!tl || Number(tl[1]) !== TIER_LOW) fail('TIER_LOW 与脚本不一致')
 
 // 2) 复算指标
 const raw = JSON.parse(fs.readFileSync(DATA, 'utf8'))
-const rows = (Array.isArray(raw) ? raw : raw.rows || []).filter((r) => (r.y === 0 || r.y === 1) && Number.isFinite(r.s1 ?? r.s))
+const rows = (Array.isArray(raw) ? raw : raw.rows || raw.items || []).filter((r) => (r.y === 0 || r.y === 1) && Number.isFinite(r.s1 ?? r.s))
 if (rows.length < 30) fail(`可用样本太少：${rows.length}`)
 const v = rows.map((r) => {
   const s = r.s1 ?? r.s
@@ -72,6 +72,14 @@ const brier = v.reduce((acc, x) => acc + (x.p - x.y) ** 2, 0) / v.length
 
 console.log(`样本 ${v.length}（正 ${pos} / 负 ${neg}）AUC ${auc.toFixed(4)} Brier ${brier.toFixed(4)}`)
 if (auc < 0.7) fail(`AUC ${auc.toFixed(4)} 低于 0.70 门槛`)
+
+// 相似度工作点（不换算成分数），与上面按分数的分档互相独立
+for (const [lo, hi] of [[0, 0.6], [0.6, 0.66], [0.66, 1.01]]) {
+  const seg = v.filter((x) => x.s >= lo && x.s < hi)
+  if (!seg.length) continue
+  const tp = seg.filter((x) => x.y === 1).length
+  console.log(`  s∈[${lo},${hi === 1.01 ? 1 : hi}) 共 ${seg.length}｜正 ${tp}｜负 ${seg.length - tp}`)
+}
 
 for (const th of [0.62, 0.66]) {
   const rel = v.filter((x) => x.s >= th)

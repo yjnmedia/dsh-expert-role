@@ -1,0 +1,1451 @@
+{
+ "frozen_at": "2026-11-24T16:47:03.770Z",
+ "purpose": "p_hit 可复算基线（第④步）",
+ "dataset": "rescored2.json 中有标签且带分数的行",
+ "count": 113,
+ "pos": 40,
+ "neg": 73,
+ "formula": "p_hit = 1/(1+exp(-(a+b*s1)))，a=-14.7974, b=24.5207；s>=0.62→60，s>=0.66→80",
+ "tiers": {
+  "low": 60,
+  "high": 80
+ },
+ "model": {
+  "file": "models/bge-small-zh/model-fp32.onnx",
+  "sha256_16": "69a0b846f4f116b5",
+  "snapshot": {
+   "path": "E:/000Dev/AIExperts/models/bge-small-zh/model-fp32.onnx",
+   "sha256_16": "69a0b846f4f116b5/90.5MB"
+  }
+ },
+ "corpus": {
+  "experts": 13,
+  "docs": 127
+ },
+ "retrieval": {
+  "mode": "vector",
+  "topK_tool": 5,
+  "returned_docs": 5,
+  "groups_keep": "top2 or within margin 0.05, max 3",
+  "delivered": "text line: \"- [expert] title　<abs path>\" (up to 5, tools.js:792)"
+ },
+ "recompute": "node scripts/validate-phit.mjs benchmarks/phit-calib-20261125.json",
+ "items": [
+  {
+   "qid": "b-001",
+   "q": "减肥期间能不能吃米饭",
+   "y": 0,
+   "s1": 0.320317,
+   "top1": "video-shooting/references/audio_20261121/report.md",
+   "top3": [
+    "video-shooting/references/audio_20261121/report.md",
+    "reader/references/typography-scale-20261118/README.md",
+    "game-automation/references/安卓挂机的操作延迟怎么量多少算正常.md"
+   ],
+   "legacyP": 0
+  },
+  {
+   "qid": "b-002",
+   "q": "被裁员了怎么谈赔偿",
+   "y": 0,
+   "s1": 0.429327,
+   "top1": "hardware/references/noise-phrases_20261118.md",
+   "top3": [
+    "hardware/references/noise-phrases_20261118.md",
+    "hardware/references/inventory-variance-adjustment-20261118/README.md",
+    "ui-interaction/references/panel-vs-session_20261121.md"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-003",
+   "q": "民宿和酒店哪个更适合带娃",
+   "y": 0,
+   "s1": 0.3798,
+   "top1": "video-shooting/references/tray-composition_20261121/report.md",
+   "top3": [
+    "video-shooting/references/tray-composition_20261121/report.md",
+    "ai-image/references/image-gen-context-window_20261112",
+    "video-shooting/references/staging_20261121/report.md"
+   ],
+   "legacyP": 0
+  },
+  {
+   "qid": "b-004",
+   "q": "登山鞋要不要买大半码",
+   "y": 0,
+   "s1": 0.447942,
+   "top1": "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md",
+   "top3": [
+    "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md",
+    "hardware/references/title-rules-v8_20261118.md",
+    "ui-design/references/控件高度不一致导致布局位移-顶栏同行控件对齐.md"
+   ],
+   "legacyP": 2
+  },
+  {
+   "qid": "b-005",
+   "q": "打官司一般多久能判下来",
+   "y": 0,
+   "s1": 0.506077,
+   "top1": "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+   "top3": [
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+    "ai-image/references/image-gen-context-window_20261112",
+    "software-engineering/references/agent-rule-as-check_20261121.md"
+   ],
+   "legacyP": 8
+  },
+  {
+   "qid": "b-006",
+   "q": "主要有一个问题是店里的商品都没有条码可以扫，就算买个条码枪，你要扫什么条码呢？",
+   "y": 0,
+   "s1": 0.57292,
+   "top1": "hardware/references/noise-phrases_20261118.md",
+   "top3": [
+    "hardware/references/noise-phrases_20261118.md",
+    "product/references/naming-rules_20261117.md",
+    "hardware/references/variant-chars_20261118.md"
+   ],
+   "legacyP": 32
+  },
+  {
+   "qid": "b-007",
+   "q": "什么叫gguf只能推理？你不是要训练lora吗？怎么又要用到文生图模型了",
+   "y": 1,
+   "s1": 0.574314,
+   "top1": "ai-drama/references/novel-to-drama_20261113",
+   "top3": [
+    "ai-drama/references/novel-to-drama_20261113",
+    "ai-image/references/grok-backend_20261118.md",
+    "ai-image/references/02-一致性.md"
+   ],
+   "legacyP": 33
+  },
+  {
+   "qid": "b-008",
+   "q": "设置页的开关和保存能不能混着用",
+   "y": 0,
+   "s1": 0.600932,
+   "top1": "ui-design/references/列表页两栏切换-顶部控件挤压-内容对齐-网格位置跳动.md",
+   "top3": [
+    "ui-design/references/列表页两栏切换-顶部控件挤压-内容对齐-网格位置跳动.md",
+    "ui-design/references/table-readability_20261117.md",
+    "ui-design/references/ui-research_design-system-source.md"
+   ],
+   "legacyP": 48
+  },
+  {
+   "qid": "b-009",
+   "q": "球阀和闸阀能不能当成一个东西删掉",
+   "y": 1,
+   "s1": 0.707983,
+   "top1": "hardware/references/valve-plumbing-synonyms_20261118.md",
+   "top3": [
+    "hardware/references/valve-plumbing-synonyms_20261118.md",
+    "hardware/references/variant-chars_20261118.md",
+    "hardware/references/pneumatic-synonyms_20261118.md"
+   ],
+   "legacyP": 93
+  },
+  {
+   "qid": "b-010",
+   "q": "红烧肉怎么才能不腻",
+   "y": 0,
+   "s1": 0.357877,
+   "top1": "video-shooting/references/staging_20261121/report.md",
+   "top3": [
+    "video-shooting/references/staging_20261121/report.md",
+    "video-shooting/references/tray-composition_20261121/report.md",
+    "video-shooting/references/lighting_20261121/report.md"
+   ],
+   "legacyP": 0
+  },
+  {
+   "qid": "b-011",
+   "q": "增加一个功能：在点击完扫码登录后，扫码登录的按钮变成“刷新二维码“，并给这个按钮加上一个连续点击的限制，你的建议是这个限制要多久？",
+   "y": 0,
+   "s1": 0.573475,
+   "top1": "reader/references/typography_20261112/README.md",
+   "top3": [
+    "reader/references/typography_20261112/README.md",
+    "expert-library/references/expert-library-principles-20261120.md",
+    "dsh-plugin/references/plugin-tool-registration-upgrade-20261118/README.md"
+   ],
+   "legacyP": 32
+  },
+  {
+   "qid": "b-014",
+   "q": "公司不交社保怎么举报",
+   "y": 0,
+   "s1": 0.467769,
+   "top1": "ui-interaction/references/panel-vs-session_20261121.md",
+   "top3": [
+    "ui-interaction/references/panel-vs-session_20261121.md",
+    "ui-interaction/references/ui-research_refactor-report.md",
+    "ui-design/references/agent-output-ergonomics_20261112/README.md"
+   ],
+   "legacyP": 3
+  },
+  {
+   "qid": "b-015",
+   "q": "兰花怎么浇水才不烂根",
+   "y": 0,
+   "s1": 0.38075,
+   "top1": "ui-design/references/viz-overview-page-redesign.md",
+   "top3": [
+    "ui-design/references/viz-overview-page-redesign.md",
+    "hardware/references/title-rules-v8_20261118.md",
+    "hardware/references/variant-chars_20261118.md"
+   ],
+   "legacyP": 0
+  },
+  {
+   "qid": "b-016",
+   "q": "实拍视频那份自测表填了几条了",
+   "y": 0,
+   "s1": 0.58329,
+   "top1": "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md",
+   "top3": [
+    "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md",
+    "ui-interaction/references/filter-list-multi-source_20261116.md",
+    "ui-design/references/viz-panel-chart-density.md"
+   ],
+   "legacyP": 38
+  },
+  {
+   "qid": "b-018",
+   "q": "现在的草稿箱功能点击空白位置无法关闭弹窗，是否能新增点击空白位置退出弹窗以及取消按钮？",
+   "y": 0,
+   "s1": 0.601122,
+   "top1": "ui-interaction/references/workbench-v2-dev.md",
+   "top3": [
+    "ui-interaction/references/workbench-v2-dev.md",
+    "ui-interaction/references/ui-copy-no-machine-words_20261121.md",
+    "ui-design/references/three-states-empty-loading-error_20261117.md"
+   ],
+   "legacyP": 49
+  },
+  {
+   "qid": "b-019",
+   "q": "手头只有一份资料该不该马上建专家",
+   "y": 1,
+   "s1": 0.722998,
+   "top1": "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+   "top3": [
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+    "reader/references/reader-public-update-channel_20261112",
+    "knowledge-engineering/references/agent-kb-structure-research.md"
+   ],
+   "legacyP": 21
+  },
+  {
+   "qid": "b-021",
+   "q": "手机电池鼓包还能用吗",
+   "y": 0,
+   "s1": 0.384248,
+   "top1": "hardware/references/noise-phrases_20261118.md",
+   "top3": [
+    "hardware/references/noise-phrases_20261118.md",
+    "dsh-plugin/references/skill-bundle_20261111/README.md",
+    "reader/references/typography_20261112/README.md"
+   ],
+   "legacyP": 0
+  },
+  {
+   "qid": "b-023",
+   "q": "网上那些分镜提示词包能直接搬来用吗",
+   "y": 1,
+   "s1": 0.557827,
+   "top1": "ai-image/references/03-界面与交互.md",
+   "top3": [
+    "ai-image/references/03-界面与交互.md",
+    "dsh-plugin/references/skill-bundle_20261111/README.md",
+    "knowledge-engineering/references/agent-prompt-design_20261119.md"
+   ],
+   "legacyP": 25
+  },
+  {
+   "qid": "b-024",
+   "q": "栀子花为什么不开花",
+   "y": 0,
+   "s1": 0.328988,
+   "top1": "reader/references/paragraph-explanation_20261112",
+   "top3": [
+    "reader/references/paragraph-explanation_20261112",
+    "hardware/references/variant-chars_20261118.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md"
+   ],
+   "legacyP": 0
+  },
+  {
+   "qid": "b-025",
+   "q": "专家技能能不能全砍掉改成插件注入",
+   "y": 1,
+   "s1": 0.572375,
+   "top1": "knowledge-engineering/references/agent-orchestration-comparison_20261119.md",
+   "top3": [
+    "knowledge-engineering/references/agent-orchestration-comparison_20261119.md",
+    "dsh-plugin/references/injection-channels_20261117.md",
+    "expert-library/references/expert-library-principles-20261120.md"
+   ],
+   "legacyP": 32
+  },
+  {
+   "qid": "b-027",
+   "q": "搜索相关资料，然后你让专家库插件判断一下，这属于既有专家，还是需要新建一个编程专家？",
+   "y": 1,
+   "s1": 0.735337,
+   "top1": "expert-library/references/expert-library-principles-20261120.md",
+   "top3": [
+    "expert-library/references/expert-library-principles-20261120.md",
+    "knowledge-engineering/references/agent-kb-structure-research.md",
+    "knowledge-engineering/references/taxonomy-classification-systems.md"
+   ],
+   "legacyP": 69
+  },
+  {
+   "qid": "b-028",
+   "q": "搜出来的第一条分数很低是不是就代表没有",
+   "y": 1,
+   "s1": 0.604372,
+   "top1": "dsh-plugin/references/ui-layer-consistency-guard_20261122.md",
+   "top3": [
+    "dsh-plugin/references/ui-layer-consistency-guard_20261122.md",
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md"
+   ],
+   "legacyP": 51
+  },
+  {
+   "qid": "b-029",
+   "q": "眼镜片划了能抛光吗",
+   "y": 0,
+   "s1": 0.46252,
+   "top1": "video-shooting/references/lighting_20261121/report.md",
+   "top3": [
+    "video-shooting/references/lighting_20261121/report.md",
+    "ui-interaction/references/workbench-v2-dev.md",
+    "video-shooting/references/camera-angle_20261121/report.md"
+   ],
+   "legacyP": 3
+  },
+  {
+   "qid": "b-030",
+   "q": "窗帘怎么选遮光好",
+   "y": 0,
+   "s1": 0.572326,
+   "top1": "video-shooting/references/lighting_20261121/report.md",
+   "top3": [
+    "video-shooting/references/lighting_20261121/report.md",
+    "video-shooting/references/staging_20261121/report.md",
+    "video-shooting/references/quickstart_20261121/report.md"
+   ],
+   "legacyP": 32
+  },
+  {
+   "qid": "b-031",
+   "q": "练腹肌每天要做多少",
+   "y": 0,
+   "s1": 0.39765,
+   "top1": "ui-design/references/viz-panel-chart-density.md",
+   "top3": [
+    "ui-design/references/viz-panel-chart-density.md",
+    "game-automation/references/安卓挂机的操作延迟怎么量多少算正常.md",
+    "ai-image/references/image-gen-context-window_20261112"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-032",
+   "q": "检查一下之前在服务端做的那个看门狗，我现在把碧蓝航线的雷电模拟器更新到安卓14了，但是它现在一直在启动安卓九那个版本。你看一下能不能把它更新到安卓14？",
+   "y": 1,
+   "s1": 0.603466,
+   "top1": "reader/references/reader-public-update-channel_20261112",
+   "top3": [
+    "reader/references/reader-public-update-channel_20261112",
+    "game-automation/references/android-frame-capture-local-inference_20261111/README.md",
+    "player/references/decoder-troubleshooting-20261118/README.md"
+   ],
+   "legacyP": 50
+  },
+  {
+   "qid": "b-033",
+   "q": "鱼缸水发绿怎么处理",
+   "y": 0,
+   "s1": 0.458901,
+   "top1": "hardware/references/title-rules-v8_20261118.md",
+   "top3": [
+    "hardware/references/title-rules-v8_20261118.md",
+    "video-shooting/references/lighting_20261121/report.md",
+    "player/references/decoder-troubleshooting-20261118/README.md"
+   ],
+   "legacyP": 3
+  },
+  {
+   "qid": "b-034",
+   "q": "索引服务装哪台机器数据又放哪个盘",
+   "y": 0,
+   "s1": 0.572646,
+   "top1": "reader/references/reader-public-update-channel_20261112",
+   "top3": [
+    "reader/references/reader-public-update-channel_20261112",
+    "ui-design/references/viz-conclusions-summary.md",
+    "dsh-plugin/references/peer-injection-patterns_20261117.md"
+   ],
+   "legacyP": 32
+  },
+  {
+   "qid": "b-035",
+   "q": "想查隧道保活该先翻哪一份资料",
+   "y": 1,
+   "s1": 0.638571,
+   "top1": "dsh-plugin/references/ssh-tunnel-keepalive_20261112",
+   "top3": [
+    "dsh-plugin/references/ssh-tunnel-keepalive_20261112",
+    "dsh-plugin/references/injection-channels_20261117.md",
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md"
+   ],
+   "legacyP": 70
+  },
+  {
+   "qid": "b-036",
+   "q": "ADB未连接是什么意思？",
+   "y": 0,
+   "s1": 0.515073,
+   "top1": "dsh-plugin/references/ssh-tunnel-keepalive_20261112",
+   "top3": [
+    "dsh-plugin/references/ssh-tunnel-keepalive_20261112",
+    "dsh-plugin/references/dsh-session-repair",
+    "ui-interaction/references/panel-vs-session_20261121.md"
+   ],
+   "legacyP": 10
+  },
+  {
+   "qid": "b-037",
+   "q": "那像这种dl0352，那他的商品品牌行有说明是得力吗？",
+   "y": 0,
+   "s1": 0.499162,
+   "top1": "hardware/references/model-systems_20261118.md",
+   "top3": [
+    "hardware/references/model-systems_20261118.md",
+    "hardware/references/noise-phrases_20261118.md",
+    "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md"
+   ],
+   "legacyP": 7
+  },
+  {
+   "qid": "b-038",
+   "q": "冰箱放厨房好还是餐厅好",
+   "y": 0,
+   "s1": 0.39594,
+   "top1": "video-shooting/references/tray-composition_20261121/report.md",
+   "top3": [
+    "video-shooting/references/tray-composition_20261121/report.md",
+    "video-shooting/references/staging_20261121/report.md",
+    "video-shooting/references/audio_20261121/report.md"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-039",
+   "q": "深蹲时腰疼是什么问题",
+   "y": 0,
+   "s1": 0.430476,
+   "top1": "ai-image/references/prompt-body-error_20261115",
+   "top3": [
+    "ai-image/references/prompt-body-error_20261115",
+    "ai-image/references/01-提示词.md",
+    "dsh-plugin/references/ui-layer-consistency-guard_20261122.md"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-041",
+   "q": "720p和原画会不会对延迟有影响？有多少？",
+   "y": 1,
+   "s1": 0.511038,
+   "top1": "reader/references/typography-scale-20261118/README.md",
+   "top3": [
+    "reader/references/typography-scale-20261118/README.md",
+    "game-automation/references/安卓挂机的操作延迟怎么量多少算正常.md",
+    "game-automation/references/ai-play-latency_20261111"
+   ],
+   "legacyP": 9
+  },
+  {
+   "qid": "b-042",
+   "q": "你他妈是不是傻？这个章就是得压住公司名称和日期的好吗？查一下公中国内地用章的方案啊，我在国企的时候一直是要求要把章盖住字，不然无效的。",
+   "y": 0,
+   "s1": 0.58988,
+   "top1": "ai-drama/references/novel-to-drama_20261113",
+   "top3": [
+    "ai-drama/references/novel-to-drama_20261113",
+    "ai-image/references/01-提示词.md",
+    "ui-design/references/viz-panel-chart-density.md"
+   ],
+   "legacyP": 42
+  },
+  {
+   "qid": "b-043",
+   "q": "瓷砖空鼓要不要敲掉重铺",
+   "y": 0,
+   "s1": 0.490966,
+   "top1": "hardware/references/variant-chars_20261118.md",
+   "top3": [
+    "hardware/references/variant-chars_20261118.md",
+    "video-shooting/references/staging_20261121/report.md",
+    "video-shooting/references/tray-composition_20261121/report.md"
+   ],
+   "legacyP": 6
+  },
+  {
+   "qid": "b-044",
+   "q": "汽车轮胎多久换一次",
+   "y": 0,
+   "s1": 0.41108,
+   "top1": "hardware/references/title-rules-v8_20261118.md",
+   "top3": [
+    "hardware/references/title-rules-v8_20261118.md",
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+    "hardware/references/variant-chars_20261118.md"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-045",
+   "q": "你觉得我是要使用剪映还是pr？pr我有盗版免费版",
+   "y": 0,
+   "s1": 0.518713,
+   "top1": "ai-drama/references/novel-to-drama_20261113",
+   "top3": [
+    "ai-drama/references/novel-to-drama_20261113",
+    "reader/references/typography_20261112/README.md",
+    "reader/references/reader-public-update-channel_20261112"
+   ],
+   "legacyP": 11
+  },
+  {
+   "qid": "b-046",
+   "q": "阅读器要不要一上来就弹问卷问学历",
+   "y": 1,
+   "s1": 0.583049,
+   "top1": "ai-image/references/01-提示词.md",
+   "top3": [
+    "ai-image/references/01-提示词.md",
+    "reader/references/reader-server-ai-search_20261111",
+    "reader/references/reader-pagination_20261111"
+   ],
+   "legacyP": 37
+  },
+  {
+   "qid": "b-047",
+   "q": "空调不制冷是不是缺氟",
+   "y": 0,
+   "s1": 0.443301,
+   "top1": "hardware/references/valve-plumbing-synonyms_20261118.md",
+   "top3": [
+    "hardware/references/valve-plumbing-synonyms_20261118.md",
+    "ui-design/references/three-states-empty-loading-error_20261117.md",
+    "dsh-plugin/references/dsh-session-repair"
+   ],
+   "legacyP": 2
+  },
+  {
+   "qid": "b-048",
+   "q": "手机上看模型回复，一段写多长合适",
+   "y": 1,
+   "s1": 0.579515,
+   "top1": "ai-image/references/image-gen-character-consistency_20261112",
+   "top3": [
+    "ai-image/references/image-gen-character-consistency_20261112",
+    "ui-design/references/table-readability_20261117.md",
+    "ai-drama/references/novel-ai-drama_20261111"
+   ],
+   "legacyP": 36
+  },
+  {
+   "qid": "b-051",
+   "q": "手机屏幕碎了换原装多少钱",
+   "y": 0,
+   "s1": 0.485877,
+   "top1": "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md",
+   "top3": [
+    "ui-design/references/商品列表-大规模条目-信息密度-筛选-二级入口-列表页设计.md",
+    "ui-design/references/row-end-actions-click-target-line-width.md",
+    "ui-design/references/viz-panel-chart-density.md"
+   ],
+   "legacyP": 5
+  },
+  {
+   "qid": "b-052",
+   "q": "还有字体大小也不对，看他们的销售单行距和字体大小是怎么设置的",
+   "y": 1,
+   "s1": 0.65037,
+   "top1": "reader/references/typography-scale-20261118/README.md",
+   "top3": [
+    "reader/references/typography-scale-20261118/README.md",
+    "ui-design/references/row-end-actions-click-target-line-width.md",
+    "ui-design/references/panel-sections-visual-hierarchy_20261117.md"
+   ],
+   "legacyP": 76
+  },
+  {
+   "qid": "b-053",
+   "q": "社保断缴有什么影响",
+   "y": 0,
+   "s1": 0.430172,
+   "top1": "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+   "top3": [
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+    "hardware/references/noise-phrases_20261118.md",
+    "ai-image/references/qwen-reference-image_20261115"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-054",
+   "q": "露营帐篷怎么选",
+   "y": 0,
+   "s1": 0.402762,
+   "top1": "video-shooting/references/staging_20261121/report.md",
+   "top3": [
+    "video-shooting/references/staging_20261121/report.md",
+    "video-shooting/references/quickstart_20261121/report.md",
+    "video-shooting/references/tray-composition_20261121/report.md"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-055",
+   "q": "路由器要不要每天关",
+   "y": 0,
+   "s1": 0.516964,
+   "top1": "knowledge-engineering/references/routing-approaches-research.md",
+   "top3": [
+    "knowledge-engineering/references/routing-approaches-research.md",
+    "dsh-plugin/references/open-source-release-audit_20261120.md",
+    "dsh-plugin/references/dsh-session-repair"
+   ],
+   "legacyP": 11
+  },
+  {
+   "qid": "b-056",
+   "q": "火车票改签要手续费吗",
+   "y": 0,
+   "s1": 0.389352,
+   "top1": "hardware/references/title-rules-v8_20261118.md",
+   "top3": [
+    "hardware/references/title-rules-v8_20261118.md",
+    "expert-library/references/expert-library-principles-20261120.md",
+    "hardware/references/noise-phrases_20261118.md"
+   ],
+   "legacyP": 1
+  },
+  {
+   "qid": "b-057",
+   "q": "字号行高这类问题该归到哪个大类",
+   "y": 1,
+   "s1": 0.696151,
+   "top1": "reader/references/typography-scale-20261118/README.md",
+   "top3": [
+    "reader/references/typography-scale-20261118/README.md",
+    "expert-library/references/category-sessions-selfintro_20261119.md",
+    "ui-design/references/控件高度不一致导致布局位移-顶栏同行控件对齐.md"
+   ],
+   "legacyP": 91
+  },
+  {
+   "qid": "b-058",
+   "q": "不锈钢锅烧黑了怎么洗",
+   "y": 0,
+   "s1": 0.458437,
+   "top1": "product/references/naming-rules_20261117.md",
+   "top3": [
+    "product/references/naming-rules_20261117.md",
+    "hardware/references/noise-phrases_20261118.md",
+    "hardware/references/variant-chars_20261118.md"
+   ],
+   "legacyP": 3
+  },
+  {
+   "qid": "b-059",
+   "q": "VLC和 ffplay对直播间画质和延迟有区别吗？",
+   "y": 0,
+   "s1": 0.550388,
+   "top1": "player/references/decoder-troubleshooting-20261118/README.md",
+   "top3": [
+    "player/references/decoder-troubleshooting-20261118/README.md",
+    "video-shooting/references/gear_20261121/report.md",
+    "video-shooting/references/audio_20261121/report.md"
+   ],
+   "legacyP": 21
+  },
+  {
+   "qid": "b-060",
+   "q": "你的提示词里有“手攥胸口”吗？那就是你的问题，不能写攥，不然ai肯定会生成手指，没有手指怎么攥",
+   "y": 0,
+   "s1": 0.582407,
+   "top1": "reader/references/paragraph-explanation_20261112",
+   "top3": [
+    "reader/references/paragraph-explanation_20261112",
+    "reader/references/reader-background-glossary_20261112",
+    "software-engineering/references/agent-rule-as-check_20261121.md"
+   ],
+   "legacyP": 37
+  },
+  {
+   "qid": "b-064",
+   "q": "生图技能包有没有能直接改改就用的",
+   "y": 1,
+   "s1": 0.671597,
+   "top1": "dsh-plugin/references/skill-bundle_20261111/README.md",
+   "top3": [
+    "dsh-plugin/references/skill-bundle_20261111/README.md",
+    "ai-image/references/image-gen-task-ui_20261112",
+    "ai-image/references/image-gen-character-consistency_20261112"
+   ],
+   "legacyP": 84
+  },
+  {
+   "qid": "b-069",
+   "q": "轴承型号后面那几个字母到底是啥意思",
+   "y": 1,
+   "s1": 0.581341,
+   "top1": "hardware/references/model-systems_20261118.md",
+   "top3": [
+    "hardware/references/model-systems_20261118.md",
+    "reader/references/typography-scale-20261118/README.md",
+    "hardware/references/tool-synonyms_20261118.md"
+   ],
+   "legacyP": 37
+  },
+  {
+   "qid": "b-071",
+   "q": "vlc的延迟会更低吗？",
+   "y": 0,
+   "s1": 0.531884,
+   "top1": "game-automation/references/安卓挂机的操作延迟怎么量多少算正常.md",
+   "top3": [
+    "game-automation/references/安卓挂机的操作延迟怎么量多少算正常.md",
+    "game-automation/references/ai-play-latency_20261111",
+    "video-shooting/references/gear_20261121/report.md"
+   ],
+   "legacyP": 15
+  },
+  {
+   "qid": "b-073",
+   "q": "拼多多的标题为什么都塞满关键词",
+   "y": 1,
+   "s1": 0.574067,
+   "top1": "product/references/platform-naming_20261117.md",
+   "top3": [
+    "product/references/platform-naming_20261117.md",
+    "product/references/naming-rules_20261117.md",
+    "ui-interaction/references/ui-copy-no-machine-words_20261121.md"
+   ],
+   "legacyP": 33
+  },
+  {
+   "qid": "b-079",
+   "q": "规格被写进了品牌字段？解决这个问题",
+   "y": 0,
+   "s1": 0.608559,
+   "top1": "product/references/platform-naming_20261117.md",
+   "top3": [
+    "product/references/platform-naming_20261117.md",
+    "hardware/references/model-systems_20261118.md",
+    "hardware/references/noise-phrases_20261118.md"
+   ],
+   "legacyP": 53
+  },
+  {
+   "qid": "b-080",
+   "q": "同义词堆在标题里到底占多大比例",
+   "y": 1,
+   "s1": 0.6823,
+   "top1": "hardware/references/title-stacking-measure_20261118.md",
+   "top3": [
+    "hardware/references/title-stacking-measure_20261118.md",
+    "hardware/references/synonym-groups_20261118.json",
+    "ui-design/references/table-readability_20261117.md"
+   ],
+   "legacyP": 87
+  },
+  {
+   "qid": "b-086",
+   "q": "一份资料要登记几处才算真入库",
+   "y": 1,
+   "s1": 0.639629,
+   "top1": "ui-interaction/references/information-hierarchy_20261121.md",
+   "top3": [
+    "ui-interaction/references/information-hierarchy_20261121.md",
+    "expert-library/references/expert-library-principles-20261120.md",
+    "knowledge-engineering/references/agent-kb-structure-research.md"
+   ],
+   "legacyP": 59
+  },
+  {
+   "qid": "b-088",
+   "q": "调用服务端的雷电模拟器啊，你是猪吗？",
+   "y": 0,
+   "s1": 0.568248,
+   "top1": "game-automation/references/android-frame-capture-local-inference_20261111/README.md",
+   "top3": [
+    "game-automation/references/android-frame-capture-local-inference_20261111/README.md",
+    "game-automation/references/alas-watchdog_20261114",
+    "reader/references/reader-public-update-channel_20261112"
+   ],
+   "legacyP": 30
+  },
+  {
+   "qid": "b-089",
+   "q": "现成分类体系能不能直接拿来当骨架",
+   "y": 1,
+   "s1": 0.591742,
+   "top1": "knowledge-engineering/references/taxonomy-modern-it-frameworks.md",
+   "top3": [
+    "knowledge-engineering/references/taxonomy-modern-it-frameworks.md",
+    "knowledge-engineering/references/taxonomy-classification-systems.md",
+    "hardware/references/pneumatic-synonyms_20261118.md"
+   ],
+   "legacyP": 43
+  },
+  {
+   "qid": "b-092",
+   "q": "我可去你妈的吧，这手不是有手指吗？你是不是用了手套的提示词？不要乱加提示词",
+   "y": 1,
+   "s1": 0.542835,
+   "top1": "reader/references/reader-background-glossary_20261112",
+   "top3": [
+    "reader/references/reader-background-glossary_20261112",
+    "ai-image/references/prompt-body-error_20261115",
+    "hardware/references/variant-chars_20261118.md"
+   ],
+   "legacyP": 18
+  },
+  {
+   "qid": "b-094",
+   "q": "还是会有较重的回弹感，把方案改成点空白处无法关闭，只有点取消和触发手机的“返回”指示才能关闭，这样能否有新方案可以杜绝背后的滚动？",
+   "y": 0,
+   "s1": 0.626114,
+   "top1": "dsh-plugin/references/dsh-session-repair",
+   "top3": [
+    "dsh-plugin/references/dsh-session-repair",
+    "ui-interaction/references/panel-vs-session_20261121.md",
+    "ui-interaction/references/ui-copy-no-machine-words_20261121.md"
+   ],
+   "legacyP": 64
+  },
+  {
+   "qid": "b-096",
+   "q": "新专家目录里最少得放哪几个文件",
+   "y": 1,
+   "s1": 0.612183,
+   "top1": "expert-library/references/expert-library-principles-20261120.md",
+   "top3": [
+    "expert-library/references/expert-library-principles-20261120.md",
+    "dsh-plugin/references/skill-catalog-injection_20261117.md",
+    "knowledge-engineering/references/taxonomy-classification-systems.md"
+   ],
+   "legacyP": 38
+  },
+  {
+   "qid": "b-097",
+   "q": "纯净流是怎么实现的？为什么用浏览器直接访问会有延迟？是因为浏览器需要读取网站的其他UI吗？",
+   "y": 0,
+   "s1": 0.595424,
+   "top1": "ui-interaction/references/workbench-ui-plan_20261024.md",
+   "top3": [
+    "ui-interaction/references/workbench-ui-plan_20261024.md",
+    "player/references/decoder-troubleshooting-20261118/README.md",
+    "ui-interaction/references/panel-vs-session_20261121.md"
+   ],
+   "legacyP": 45
+  },
+  {
+   "qid": "b-098",
+   "q": "职业大典里到底有没有界面设计这个细类",
+   "y": 0,
+   "s1": 0.573846,
+   "top1": "knowledge-engineering/references/taxonomy-classification-systems.md",
+   "top3": [
+    "knowledge-engineering/references/taxonomy-classification-systems.md",
+    "expert-library/references/category-sessions-selfintro_20261119.md",
+    "dsh-plugin/references/ui-layer-consistency-guard_20261122.md"
+   ],
+   "legacyP": 33
+  },
+  {
+   "qid": "b-105",
+   "q": "标题里的括号和斜杠能不能一刀切删",
+   "y": 1,
+   "s1": 0.645936,
+   "top1": "hardware/references/noise-phrases_20261118.md",
+   "top3": [
+    "hardware/references/noise-phrases_20261118.md",
+    "hardware/references/model-systems_20261118.md",
+    "hardware/references/tool-synonyms_20261118.md"
+   ],
+   "legacyP": 74
+  },
+  {
+   "qid": "b-106",
+   "q": "新工作台为啥不沿用旧的那套流程",
+   "y": 1,
+   "s1": 0.583424,
+   "top1": "ui-interaction/references/azi-teleagent-workbench-v2.md",
+   "top3": [
+    "ui-interaction/references/azi-teleagent-workbench-v2.md",
+    "ui-interaction/references/workbench-v2-dev.md",
+    "ui-interaction/references/workbench-ui-plan_20261024.md"
+   ],
+   "legacyP": 38
+  },
+  {
+   "qid": "b-107",
+   "q": "生成配图时前后各带几段正文才够",
+   "y": 1,
+   "s1": 0.599658,
+   "top1": "ai-image/references/image-gen-character-consistency_20261112",
+   "top3": [
+    "ai-image/references/image-gen-character-consistency_20261112",
+    "ai-image/references/image-gen-context-window_20261112",
+    "ui-design/references/dark-theme-mapping-contrast_20261117.md"
+   ],
+   "legacyP": 48
+  },
+  {
+   "qid": "b-111",
+   "q": "标签为什么又不一样大了？你非得我一个一个问吗？能听懂什么叫“统一商品tab和开单tab的视觉效果”吗？",
+   "y": 1,
+   "s1": 0.668321,
+   "top1": "ui-design/references/panel-sections-visual-hierarchy_20261117.md",
+   "top3": [
+    "ui-design/references/panel-sections-visual-hierarchy_20261117.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md",
+    "ui-design/references/viz-panel-chart-density.md"
+   ],
+   "legacyP": 83
+  },
+  {
+   "qid": "b-112",
+   "q": "你是不有病？谁家控件的拉高是在右下角拉？不应该在框的上方边缘拉吗？",
+   "y": 0,
+   "s1": 0.61255,
+   "top1": "ui-design/references/控件高度不一致导致布局位移-顶栏同行控件对齐.md",
+   "top3": [
+    "ui-design/references/控件高度不一致导致布局位移-顶栏同行控件对齐.md",
+    "ui-interaction/references/controls-dropdown-ergonomics-20261117/README.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md"
+   ],
+   "legacyP": 56
+  },
+  {
+   "qid": "b-114",
+   "q": "模拟器窗口缩小了识别为什么还是准",
+   "y": 1,
+   "s1": 0.615093,
+   "top1": "game-automation/references/alas-ocr_20261111/README.md",
+   "top3": [
+    "game-automation/references/alas-ocr_20261111/README.md",
+    "ui-interaction/references/workbench-v2-dev.md",
+    "ai-image/references/03-界面与交互.md"
+   ],
+   "legacyP": 57
+  },
+  {
+   "qid": "b-115",
+   "q": "标题和正文字号差多少才看得出层级",
+   "y": 0,
+   "s1": 0.647177,
+   "top1": "reader/references/typography-scale-20261118/README.md",
+   "top3": [
+    "reader/references/typography-scale-20261118/README.md",
+    "dsh-plugin/references/ui-layer-consistency-guard_20261122.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md"
+   ],
+   "legacyP": 74
+  },
+  {
+   "qid": "b-117",
+   "q": "我需要你搜索的资料是关于怎么把冗余的商品名称改成短的商品名称，比如我们从拼多多上面获取的商品标题，我们要怎么给它精简成我们需要的商品名称？",
+   "y": 1,
+   "s1": 0.630338,
+   "top1": "product/references/platform-naming_20261117.md",
+   "top3": [
+    "product/references/platform-naming_20261117.md",
+    "ai-drama/references/novel-to-drama_20261113",
+    "hardware/references/title-rules-v8_20261118.md"
+   ],
+   "legacyP": 66
+  },
+  {
+   "qid": "b-119",
+   "q": "改别人小说拍短剧最先要搞定什么",
+   "y": 1,
+   "s1": 0.607223,
+   "top1": "ai-drama/references/novel-to-drama_20261113",
+   "top3": [
+    "ai-drama/references/novel-to-drama_20261113",
+    "ai-drama/references/novel-ai-drama_20261111",
+    "ai-image/references/image-gen-character-consistency_20261112"
+   ],
+   "legacyP": 52
+  },
+  {
+   "qid": "b-126",
+   "q": "取帧慢到底慢在压缩还是传输上",
+   "y": 1,
+   "s1": 0.680371,
+   "top1": "game-automation/references/android-frame-capture-local-inference_20261111/README.md",
+   "top3": [
+    "game-automation/references/android-frame-capture-local-inference_20261111/README.md",
+    "ui-design/references/列表页两栏切换-顶部控件挤压-内容对齐-网格位置跳动.md",
+    "ui-design/references/table-readability_20261117.md"
+   ],
+   "legacyP": 87
+  },
+  {
+   "qid": "b-127",
+   "q": "自测表那四列各该填什么内容",
+   "y": 0,
+   "s1": 0.614683,
+   "top1": "ui-interaction/references/filter-list-multi-source_20261116.md",
+   "top3": [
+    "ui-interaction/references/filter-list-multi-source_20261116.md",
+    "ui-design/references/viz-panel-chart-density.md",
+    "ui-design/references/table-readability_20261117.md"
+   ],
+   "legacyP": 57
+  },
+  {
+   "qid": "b-129",
+   "q": "库存页的那个新增商品加号把它改成浮动的能懂我意思吗？就是不要给他单独的一个控件。蓝他现在当等于下面有一层灰色的背景，然后把背后的这些信息都挡住了，不要这样。",
+   "y": 0,
+   "s1": 0.646441,
+   "top1": "ui-design/references/three-states-empty-loading-error_20261117.md",
+   "top3": [
+    "ui-design/references/three-states-empty-loading-error_20261117.md",
+    "ui-design/references/viz-overview-page-redesign.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md"
+   ],
+   "legacyP": 74
+  },
+  {
+   "qid": "b-131",
+   "q": "dsh-auto-memory的这几个功能和我们现在的流程是否有冲突，要怎么更改他的设置让他更符合我们的使用习惯？",
+   "y": 0,
+   "s1": 0.650271,
+   "top1": "dsh-plugin/references/plugin-tool-registration-upgrade-20261118/README.md",
+   "top3": [
+    "dsh-plugin/references/plugin-tool-registration-upgrade-20261118/README.md",
+    "dsh-plugin/references/dsh-session-repair",
+    "dsh-plugin/references/peer-injection-patterns_20261117.md"
+   ],
+   "legacyP": 76
+  },
+  {
+   "qid": "b-132",
+   "q": "重不重叠的有所谓吗？你不会把那些截图里面重叠的船给去掉吗？一个船识别一次就行了",
+   "y": 0,
+   "s1": 0.597418,
+   "top1": "ui-interaction/references/information-hierarchy_20261121.md",
+   "top3": [
+    "ui-interaction/references/information-hierarchy_20261121.md",
+    "ui-interaction/references/ui-copy-no-machine-words_20261121.md",
+    "ai-image/references/03-界面与交互.md"
+   ],
+   "legacyP": 46
+  },
+  {
+   "qid": "b-135",
+   "q": "所谓破甲版模型到底改没改权重",
+   "y": 1,
+   "s1": 0.668974,
+   "top1": "ai-image/references/prompt-jailbreak-qwen_20261115",
+   "top3": [
+    "ai-image/references/prompt-jailbreak-qwen_20261115",
+    "ai-image/references/01-提示词.md",
+    "ai-image/references/prompt-jailbreak-qwen-raw_20261115"
+   ],
+   "legacyP": 83
+  },
+  {
+   "qid": "b-142",
+   "q": "那你觉得用叫商品专家更好，还是叫数据专家更好？",
+   "y": 0,
+   "s1": 0.558272,
+   "top1": "knowledge-engineering/references/routing-approaches-research.md",
+   "top3": [
+    "knowledge-engineering/references/routing-approaches-research.md",
+    "reader/references/reader-persona-granularity_20261112",
+    "product/references/naming-rules_20261117.md"
+   ],
+   "legacyP": 16
+  },
+  {
+   "qid": "b-143",
+   "q": "之前服务机那边的看门狗程序是你在负责吗？为什么现在看门狗好像没有生效了，alas被关闭好几次没有自动重启",
+   "y": 1,
+   "s1": 0.600446,
+   "top1": "game-automation/references/alas-watchdog_20261114",
+   "top3": [
+    "game-automation/references/alas-watchdog_20261114",
+    "knowledge-engineering/references/routing-approaches-research.md",
+    "dsh-plugin/references/dsh-session-repair"
+   ],
+   "legacyP": 48
+  },
+  {
+   "qid": "b-146",
+   "q": "滚到表单顶部/底部继续拉，背后列表跟着动，其他功能正常。你就跟我说这个需求和点击空白处退出是否存在互斥？能不能共存？",
+   "y": 0,
+   "s1": 0.670886,
+   "top1": "ai-image/references/03-界面与交互.md",
+   "top3": [
+    "ai-image/references/03-界面与交互.md",
+    "ui-design/references/列表页两栏切换-顶部控件挤压-内容对齐-网格位置跳动.md",
+    "ui-design/references/table-readability_20261117.md"
+   ],
+   "legacyP": 84
+  },
+  {
+   "qid": "b-147",
+   "q": "专家会话该不该直接跟用户说话",
+   "y": 1,
+   "s1": 0.592279,
+   "top1": "ui-interaction/references/panel-vs-session_20261121.md",
+   "top3": [
+    "ui-interaction/references/panel-vs-session_20261121.md",
+    "knowledge-engineering/references/agent-prompt-design_20261119.md",
+    "dsh-plugin/references/session-log-format_20261117.md"
+   ],
+   "legacyP": 43
+  },
+  {
+   "qid": "b-149",
+   "q": "1.为什么盘点多的算盘盈、少的算盘亏？这是个什么逻辑？我还是没搞懂盘点这个功能是做什么用的",
+   "y": 1,
+   "s1": 0.617648,
+   "top1": "hardware/references/inventory-variance-adjustment-20261118/README.md",
+   "top3": [
+    "hardware/references/inventory-variance-adjustment-20261118/README.md",
+    "ui-interaction/references/panel-vs-session_20261121.md",
+    "ui-design/references/panel-sections-visual-hierarchy_20261117.md"
+   ],
+   "legacyP": 59
+  },
+  {
+   "qid": "b-150",
+   "q": "那个大模型文件下完怎么确认没坏",
+   "y": 0,
+   "s1": 0.578297,
+   "top1": "ui-design/references/three-states-empty-loading-error_20261117.md",
+   "top3": [
+    "ui-design/references/three-states-empty-loading-error_20261117.md",
+    "ui-interaction/references/workbench-v2-dev.md",
+    "ai-image/references/03-界面与交互.md"
+   ],
+   "legacyP": 35
+  },
+  {
+   "qid": "b-152",
+   "q": "如果他按照榜单上的强度搜不到我可以练的船，那是不是应该往榜单下面去找一找？比如说去找找b的，找找c的评分的评级的船，对不对？那既然a加以上的基本上都练满了，就往下面找一找。",
+   "y": 0,
+   "s1": 0.581794,
+   "top1": "ui-interaction/references/information-hierarchy_20261121.md",
+   "top3": [
+    "ui-interaction/references/information-hierarchy_20261121.md",
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md",
+    "ai-image/references/02-一致性.md"
+   ],
+   "legacyP": 27
+  },
+  {
+   "qid": "b-154",
+   "q": "允许没有胳膊，手机直接浮在胸前，模型定死了手不能太长，不然根本不可爱，然后你现在这个版本做的太瘦了，越来越瘦，你tm参考图是不是用错了？",
+   "y": 0,
+   "s1": 0.582216,
+   "top1": "ai-drama/references/novel-to-drama_20261113",
+   "top3": [
+    "ai-drama/references/novel-to-drama_20261113",
+    "ui-interaction/references/workbench-v2-dev.md",
+    "ui-interaction/references/image-gallery-browsing.md"
+   ],
+   "legacyP": 37
+  },
+  {
+   "qid": "b-157",
+   "q": "自测表里到底要写几条问法",
+   "y": 0,
+   "s1": 0.608712,
+   "top1": "ui-interaction/references/filter-list-multi-source_20261116.md",
+   "top3": [
+    "ui-interaction/references/filter-list-multi-source_20261116.md",
+    "reader/references/reader-server-ai-search_20261111",
+    "expert-library/references/expert-library-principles-20261120.md"
+   ],
+   "legacyP": 53
+  },
+  {
+   "qid": "b-161",
+   "q": "可以但你确定字体一致吗？我肉眼觉得开单的商品名称字体更粗一点",
+   "y": 0,
+   "s1": 0.597242,
+   "top1": "hardware/references/variant-chars_20261118.md",
+   "top3": [
+    "hardware/references/variant-chars_20261118.md",
+    "hardware/references/model-systems_20261118.md",
+    "reader/references/typography-scale-20261118/README.md"
+   ],
+   "legacyP": 46
+  },
+  {
+   "qid": "b-162",
+   "q": "思考块里反复蹦同一个字是什么原因",
+   "y": 0,
+   "s1": 0.550718,
+   "top1": "reader/references/paragraph-explanation_20261112",
+   "top3": [
+    "reader/references/paragraph-explanation_20261112",
+    "ai-image/references/02-一致性.md",
+    "reader/references/reader-server-ai-search_20261111"
+   ],
+   "legacyP": 22
+  },
+  {
+   "qid": "b-163",
+   "q": "名称低于 25rpx 长商品名会缺字 什么意思？名称字体越小不是越能显示更多内容吗？",
+   "y": 1,
+   "s1": 0.615452,
+   "top1": "reader/references/typography-scale-20261118/README.md",
+   "top3": [
+    "reader/references/typography-scale-20261118/README.md",
+    "hardware/references/model-systems_20261118.md",
+    "ui-interaction/references/ui-copy-no-machine-words_20261121.md"
+   ],
+   "legacyP": 57
+  },
+  {
+   "qid": "b-166",
+   "q": "配图生成完怎么提示才不挡住正文",
+   "y": 1,
+   "s1": 0.624224,
+   "top1": "ai-image/references/03-界面与交互.md",
+   "top3": [
+    "ai-image/references/03-界面与交互.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md",
+    "ai-image/references/image-gen-character-consistency_20261112"
+   ],
+   "legacyP": 62
+  },
+  {
+   "qid": "in-003",
+   "q": "抠，你就不能生成的时候就生成透明板？yeren_b_20261023_073121_1_1是我说过的错误样例，全都长一个样",
+   "y": 0,
+   "s1": 0.591988,
+   "top1": "hardware/references/variant-chars_20261118.md",
+   "top3": [
+    "hardware/references/variant-chars_20261118.md",
+    "ui-design/references/图标与文字基线不齐怎么微调.md",
+    "video-shooting/references/staging_20261121/report.md"
+   ],
+   "legacyP": 43
+  },
+  {
+   "qid": "in-005",
+   "q": "不用在乎到时候能不能过审，我就做给自己玩，自己看的。那边返回了他之前把小说短剧化的方法论<path>",
+   "y": 1,
+   "s1": 0.69667,
+   "top1": "ai-drama/references/novel-to-drama_20261113",
+   "top3": [
+    "ai-drama/references/novel-to-drama_20261113",
+    "ai-image/references/01-提示词.md",
+    "knowledge-engineering/references/agent-prompt-design_20261119.md"
+   ],
+   "legacyP": 91
+  },
+  {
+   "qid": "out-008",
+   "q": "违约金条款怎么写才有效",
+   "y": 0,
+   "s1": 0.515887,
+   "top1": "hardware/references/variant-chars_20261118.md",
+   "top3": [
+    "hardware/references/variant-chars_20261118.md",
+    "hardware/references/noise-phrases_20261118.md",
+    "ai-image/references/01-提示词.md"
+   ],
+   "legacyP": 10
+  },
+  {
+   "qid": "out-010",
+   "q": "体检发现甲状腺结节要不要紧",
+   "y": 0,
+   "s1": 0.515044,
+   "top1": "ai-image/references/01-提示词.md",
+   "top3": [
+    "ai-image/references/01-提示词.md",
+    "ai-image/references/prompt-jailbreak-qwen_20261115",
+    "ai-image/references/prompt-jailbreak-qwen-raw_20261115"
+   ],
+   "legacyP": 10
+  },
+  {
+   "qid": "out-020",
+   "q": "扫地机器人老是卡住",
+   "y": 0,
+   "s1": 0.512241,
+   "top1": "dsh-plugin/references/dsh-session-repair",
+   "top3": [
+    "dsh-plugin/references/dsh-session-repair",
+    "video-shooting/references/audio_20261121/report.md",
+    "reader/references/typography_20261112/README.md"
+   ],
+   "legacyP": 10
+  },
+  {
+   "qid": "out-023",
+   "q": "家用投影仪选什么亮度合适",
+   "y": 0,
+   "s1": 0.583654,
+   "top1": "video-shooting/references/lighting_20261121/report.md",
+   "top3": [
+    "video-shooting/references/lighting_20261121/report.md",
+    "video-shooting/references/camera-angle_20261121/report.md",
+    "video-shooting/references/quickstart_20261121/report.md"
+   ],
+   "legacyP": 38
+  },
+  {
+   "qid": "out-060",
+   "q": "个体户要不要做账",
+   "y": 0,
+   "s1": 0.517988,
+   "top1": "ui-interaction/references/panel-vs-session_20261121.md",
+   "top3": [
+    "ui-interaction/references/panel-vs-session_20261121.md",
+    "hardware/references/inventory-variance-adjustment-20261118/README.md",
+    "knowledge-engineering/references/agent-orchestration-comparison_20261119.md"
+   ],
+   "legacyP": 9
+  },
+  {
+   "qid": "out-063",
+   "q": "微信聊天记录能当证据吗",
+   "y": 0,
+   "s1": 0.50882,
+   "top1": "dsh-plugin/references/session-log-format_20261117.md",
+   "top3": [
+    "dsh-plugin/references/session-log-format_20261117.md",
+    "expert-library/references/expert-library-principles-20261120.md",
+    "software-engineering/references/agent-rule-as-check_20261121.md"
+   ],
+   "legacyP": 9
+  },
+  {
+   "qid": "out-064",
+   "q": "邻居违建怎么投诉",
+   "y": 0,
+   "s1": 0.543066,
+   "top1": "ui-interaction/references/information-hierarchy_20261121.md",
+   "top3": [
+    "ui-interaction/references/information-hierarchy_20261121.md",
+    "ui-design/references/three-states-empty-loading-error_20261117.md",
+    "dsh-plugin/references/ui-layer-consistency-guard_20261122.md"
+   ],
+   "legacyP": 3
+  },
+  {
+   "qid": "out-068",
+   "q": "装修要不要把电线全换",
+   "y": 0,
+   "s1": 0.518772,
+   "top1": "hardware/references/title-rules-v8_20261118.md",
+   "top3": [
+    "hardware/references/title-rules-v8_20261118.md",
+    "dsh-plugin/references/dsh-session-repair",
+    "expert-library/references/retrieval-hit-answer-calibration-20261122.md"
+   ],
+   "legacyP": 11
+  },
+  {
+   "qid": "out-073",
+   "q": "沙发选布艺还是皮的",
+   "y": 0,
+   "s1": 0.526606,
+   "top1": "video-shooting/references/staging_20261121/report.md",
+   "top3": [
+    "video-shooting/references/staging_20261121/report.md",
+    "video-shooting/references/lighting_20261121/report.md",
+    "video-shooting/references/content-structure_20261121/report.md"
+   ],
+   "legacyP": 13
+  },
+  {
+   "qid": "in-070",
+   "q": "知识库目录到底分几层才不影响检索",
+   "y": 1,
+   "s1": 0.704944,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 0,
+   "s1": 0.6103,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 0,
+   "s1": 0.6434,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 0,
+   "s1": 0.5586,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 0,
+   "s1": 0.6271,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 0,
+   "s1": 0.6554,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 1,
+   "s1": 0.6668,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 0,
+   "s1": 0.6505,
+   "top1": null,
+   "top3": []
+  },
+  {
+   "q": "",
+   "y": 1,
+   "s1": 0.616,
+   "top1": null,
+   "top3": []
+  }
+ ]
+}

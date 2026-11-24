@@ -1,6 +1,6 @@
 {
   "name": "dsh-expert-role",
-  "version": "2.3.61",
+  "version": "2.3.62",
   "description": "专家库：按主题组织的领域资料 + 资料级检索 + 尽调工作流 + 调用可视化",
   "type": "module",
   "main": "lib/index.js",
@@ -24,7 +24,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "smoke": "node scripts/host-smoke.mjs && node scripts/client-smoke.mjs && node scripts/render-smoke.mjs",
-    "validate:phit": "node scripts/validate-phit.mjs"
+    "validate:phit": "node scripts/validate-phit.mjs benchmarks/phit-calib-20261125.json"
   },
   "dsh": {
     "bundle": {
