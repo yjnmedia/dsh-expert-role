@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { noteUserText } from '../lib/low-gate.js'
+import { noteUserText, resetLowGate } from '../lib/low-gate.js'
 import { ExpertLibrary, MISSING_GUIDE } from '../lib/library.js'
 import { createExpertProvider } from '../lib/provider.js'
 import { createToolDefinitions } from '../lib/tools.js'
@@ -190,4 +190,33 @@ test('目录与已登记的独立子文件不合并', async () => {
   const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
   const out = await tools.lookup_expert_knowledge.execute({ query: '打包' }, {})
   assert.equal(out.count, 2, '目录与独立子文件是两份，不合并')
+})
+
+test('expert_find 低分（<60）未授权时不返回候选，授权后放行', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'expert-find-gate-'))
+  const library = new ExpertLibrary(root)
+  await library.ensureRoot()
+  await mkdir(join(root, 'ui-design', 'references'), { recursive: true })
+  await writeFile(join(root, 'ui-design', 'references', 'low.md'), '# 低分资料\n正文', 'utf8')
+  await writeFile(
+    join(root, 'ui-design', 'SKILL.md'),
+    ['---', 'name: expert-ui-design', 'description: 界面资料库', '---', '', '# 界面', ''].join('\n'),
+    'utf8',
+  )
+  const hooks = {
+    retrieve: async () => ({
+      top: [{ expert: 'ui-design', rel: 'references/low.md', title: '低分资料', summary: '', score: 0.5 }],
+      all: [{ expert: 'ui-design', rel: 'references/low.md', title: '低分资料', summary: '', score: 0.5 }],
+      mode: 'vector', top1: 0.5, top2: 0.3,
+    }),
+  }
+  const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
+  resetLowGate()
+  const blocked = await tools.expert_find.execute({ query: '低分资料' }, {})
+  assert.equal(blocked.count, 0, '低分未授权不发候选')
+  assert.equal(blocked.gated, 'low')
+  assert.match(blocked.text, /本次不返回候选/)
+  noteUserText('', '去查')
+  const passed = await tools.expert_find.execute({ query: '低分资料' }, {})
+  assert.ok(passed.count >= 1, '授权后放行')
 })
