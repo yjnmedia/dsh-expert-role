@@ -100,7 +100,7 @@ test('低于 60 且未确认时不发候选，只回分数与「先问」提示'
   const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find((x) => x.name === 'lookup_expert_knowledge')
   const gated = await lookup.execute({ query: '行高' })
   assert.equal(gated.count, 0, '低分未确认不发候选')
-  assert.equal(gated.gated, true)
+  assert.equal(gated.gated, 'low', '低档标记要能被 output schema 接受')
   assert.match(gated.text, /本次不返回候选/)
   assert.match(gated.text, /用户在对话里明确说「去查／补一下」/)
   assert.doesNotMatch(gated.text, /^    读 /m, '不应给出可读路径')
