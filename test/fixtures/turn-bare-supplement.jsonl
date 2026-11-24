@@ -3,4 +3,4 @@
 {"type": "tool/result", "seq": 3, "data": {"turn": 1, "message": {"toolCallId": "c1", "content": [{"type": "text", "text": "匹配度 70/100（测试）\n候选 1 条（目录也算一条）。\n- [ui-interaction] 控件与键盘\n    读 E:/000Dev/AIExperts/03-界面与体验/ui-interaction/references/controls-dropdown-ergonomics-20261117/README.md"}]}}}
 {"type": "tool/call", "seq": 4, "data": {"turn": 1, "callId": "c2", "name": "ops_inspect_local_file", "arguments": {"path": "E:/000Dev/AIExperts/03-界面与体验/ui-interaction/references/information-hierarchy_20261121.md"}}}
 {"type": "tool/result", "seq": 5, "data": {"turn": 1, "message": {"toolCallId": "c2", "content": [{"type": "text", "text": "# 信息层级\n一屏 3-5 块。"}]}}}
-{"type": "assistant/message", "seq": 6, "data": {"turn": 1, "message": {"content": [{"type": "text", "text": "资料不足，缺分栏的具体宽度。依据 information-hierarchy_20261121.md"}]}}}
+{"type": "assistant/message", "seq": 6, "data": {"turn": 1, "message": {"content": [{"type": "text", "text": "匹配度 70/100｜命中 0 条｜置信度：未评估\n资料不足，缺分栏的具体宽度。依据 information-hierarchy_20261121.md"}]}}}

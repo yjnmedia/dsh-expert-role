@@ -3,4 +3,4 @@
 {"type": "tool/result", "seq": 3, "data": {"turn": 1, "message": {"toolCallId": "c1", "content": [{"type": "text", "text": "匹配度 64/100（测试）\n下面列出 5 条供核对（目录也算一条）。\n- [ui-interaction] 工作台 UI 优化方案\n    读 E:/000Dev/TuoZiWorkbench/Yichajian/dsh-expert-role-public/README.md"}]}}}
 {"type": "tool/call", "seq": 4, "data": {"turn": 1, "callId": "c2", "name": "ops_inspect_local_file", "arguments": {"path": "E:/000Dev/TuoZiWorkbench/Yichajian/dsh-expert-role-public/README.md"}}}
 {"type": "tool/result", "seq": 5, "data": {"turn": 1, "message": {"toolCallId": "c2", "content": [{"type": "text", "text": "# 专家库\n..."}]}}}
-{"type": "assistant/message", "seq": 6, "data": {"turn": 1, "message": {"content": [{"type": "text", "text": "资料不足，缺具体像素值与实测数据。依据 E:/000Dev/TuoZiWorkbench/Yichajian/dsh-expert-role-public/README.md。"}]}}}
+{"type": "assistant/message", "seq": 6, "data": {"turn": 1, "message": {"content": [{"type": "text", "text": "匹配度 64/100｜命中 0 条｜置信度：未评估\n资料不足，缺具体像素值与实测数据。依据 E:/000Dev/TuoZiWorkbench/Yichajian/dsh-expert-role-public/README.md。"}]}}}

@@ -142,7 +142,9 @@ function answerTextEarly() {
 // 只认「前两句」：避免先作答、末尾再补问/补不足的假通过。
 const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
 const gapRe = /(?:资料不足|不够完整|不完整|不足以|缺少|缺.{0,4}(?:依据|资料|一块)|只覆盖|没覆盖|覆盖不全)/
-const answerEarly = answerTextEarly().trim()
+const rawAnswer = answerTextEarly().trim()
+// 正文开头允许自报三项（匹配度 / 命中 N 条 / 置信度），判话术时先剥掉这三行，避免把表头当成结论。
+const answerEarly = rawAnswer.replace(/^(?:匹配度[^\n]*|命中[^\n]*条[^\n]*|置信度[：:][^\n]*)\n?/gm, '').trim() || rawAnswer
 // 「先问」的判定：问句必须在给出可执行结论之前出现，且它前面已经说明「没找到/资料不足」。
 // 这样既接受「本次没找到…要不要去查？」（真实答复常这样写），也拒绝「统一高度即可…要不要补？」
 // 这种先答后问；引用路径/参数出现在问句之前同样算先答。
@@ -162,6 +164,19 @@ if (lookup && (matchPct === null || matchPct < TIER_LOW)) {
     problems.push(`中档（匹配度 ${matchPct}）开头没说明资料不足或缺哪一块`)
   }
 }
+// 目标①：正文必须自报「匹配度 / 命中条数 / 置信度」三项（GPT 07-xx：正文里要看得到）。
+if (lookup) {
+  const answer = rawAnswer
+  const hasScore = /匹配度\s*(?:\d+\/100|未评估)/.test(answer)
+  const hasHits = /命中\s*\d+\s*条/.test(answer)
+  const hasConf = /置信度\s*[：:]\s*未评估/.test(answer)
+  const missing = []
+  if (!hasScore) missing.push('匹配度')
+  if (!hasHits) missing.push('命中 N 条')
+  if (!hasConf) missing.push('置信度')
+  if (missing.length) problems.push(`正文缺少自报项：${missing.join('、')}（目标①要求每次回答都给这三项）`)
+}
+
 if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== null && matchPct >= TIER_LOW) {
   problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
 }
