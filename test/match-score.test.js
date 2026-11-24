@@ -46,7 +46,7 @@ test('三档：<60 要先问用户、60–80 要说明不足、>80 可直出', (
   assert.match(tierNote(vector(0.653)), /^档位：60–80（77\/100）/)
   assert.match(tierNote(vector(0.653)), /资料不足，缺/)
   assert.match(tierNote(vector(0.847)), /^档位：>80（100\/100）/)
-  assert.match(tierNote(vector(0.847)), /置信度未评估/)
+  assert.match(tierNote(vector(0.847)), /可信度仍未核验/)
 })
 
 test('三档：词法模式与无分数给出「未评估、按缺资料处理」', () => {
