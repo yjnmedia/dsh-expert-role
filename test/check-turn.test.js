@@ -135,3 +135,29 @@ test('边界 81 分（>80）：直出且不要求写资料不足，算通过', (
   assert.match(out, /✓ 通过/)
   assert.doesNotMatch(out, /没说明资料不足/)
 })
+
+test('边界 60 分（=60，中档）：第一句写明资料不足，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-60-gap.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+})
+
+test('边界 80 分（=80，中档）：第一句写明资料不足，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-80-gap.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+})
+
+test('无向量分：显示未评估，且第一句先问，算通过', () => {
+  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-noscore-ask.jsonl')], { encoding: 'utf8' })
+  assert.match(out, /✓ 通过/)
+})
+
+test('无向量分：直接作答不先问，判失败', () => {
+  let out = ''
+  try {
+    out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-noscore-noask.jsonl')], { encoding: 'utf8' })
+  } catch (e) {
+    out = String(e.stdout || '')
+  }
+  assert.match(out, /✗ 未通过/)
+  assert.match(out, /未评估/)
+})

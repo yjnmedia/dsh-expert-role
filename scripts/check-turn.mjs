@@ -121,7 +121,8 @@ if (lookup) {
     }))
     .length
   if (hitCount === null) problems.push('检索结果里没有「候选 N 条」，可能是工具报错')
-  if (hitCount > 0 && !hasScore) problems.push('向量返回缺参考分')
+  // 无向量分不再判失败：按「匹配度未评估」走低档规则（见下方分档检查）。
+  if (hitCount > 0 && !hasScore) console.log('  · 本次没有向量分，匹配度按未评估处理')
 }
 
 const unmatched = reads.filter((c) => {
@@ -142,9 +143,11 @@ function answerTextEarly() {
 const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
 const gapRe = /(?:资料不足|不够完整|不完整|不足以|缺少|缺.{0,4}(?:依据|资料|一块)|只覆盖|没覆盖|覆盖不全)/
 const firstSentence = answerTextEarly().split(/(?<=[。！？\n])/).slice(0, 1).join('').trim()
-if (lookup && matchPct !== null && matchPct < TIER_LOW) {
+// 无向量分（matchPct 为 null）也按缺资料处理：必须先问，不能直接作答。
+if (lookup && (matchPct === null || matchPct < TIER_LOW)) {
   if (!askRe.test(firstSentence)) {
-    problems.push(`低分（匹配度 ${matchPct}）第一句没先问要不要去查/补资料（先作答再补问不算）`)
+    const label = matchPct === null ? '未评估' : `匹配度 ${matchPct}`
+    problems.push(`低档/未评估（${label}）第一句没先问要不要去查/补资料（先作答再补问不算）`)
   }
 } else if (lookup && matchPct !== null && matchPct <= TIER_HIGH) {
   if (!gapRe.test(firstSentence)) {

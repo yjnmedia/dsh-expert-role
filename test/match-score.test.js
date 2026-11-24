@@ -21,16 +21,16 @@ test('分数越高参考分越高，且落在 0-100', () => {
   assert.ok(low < mid && mid < high)
 })
 
-test('词法回退不显示参考分', () => {
-  assert.equal(matchScoreNote({ top1: 0.6, mode: 'lexical' }), '')
-  assert.equal(matchScoreNote({ top1: 0.6, mode: null }), '')
-  assert.equal(matchScoreNote({ top1: 0.6 }), '')
+test('词法回退只显示「匹配度未评估」，不编数字', () => {
+  assert.match(matchScoreNote({ top1: 0.6, mode: 'lexical' }), /匹配度未评估/)
+  assert.match(matchScoreNote({ top1: 0.6 }), /匹配度未评估/)
+  assert.doesNotMatch(matchScoreNote({ top1: 0.6, mode: 'lexical' }), /\d+\/100/)
 })
 
-test('没有可用分数时不显示参考分', () => {
-  assert.equal(matchScoreNote(null), '')
-  assert.equal(matchScoreNote(vector(undefined)), '')
-  assert.equal(matchScoreNote(vector(Number.NaN)), '')
+test('没有可用分数时不编数字，只显示未评估', () => {
+  assert.match(matchScoreNote(null), /匹配度未评估/)
+  assert.match(matchScoreNote(vector(undefined)), /匹配度未评估/)
+  assert.match(matchScoreNote(vector(Number.NaN)), /匹配度未评估/)
 })
 
 test('文案不出现「可信」「正确」这类结论词', () => {
@@ -49,7 +49,8 @@ test('三档：<60 要先问用户、60–80 要说明不足、>80 可直出', (
   assert.match(tierNote(vector(0.847)), /置信度未评估/)
 })
 
-test('三档：词法模式与无分数不出档位', () => {
-  assert.equal(tierNote({ top1: 0.9, mode: 'lexical' }), '')
-  assert.equal(tierNote(null), '')
+test('三档：词法模式与无分数给出「未评估、按缺资料处理」', () => {
+  assert.match(tierNote({ top1: 0.9, mode: 'lexical' }), /档位：未评估/)
+  assert.match(tierNote({ top1: 0.9, mode: 'lexical' }), /按缺资料处理/)
+  assert.match(tierNote(null), /档位：未评估/)
 })
