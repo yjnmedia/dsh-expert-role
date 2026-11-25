@@ -1,3 +1,9 @@
+## 2.3.67
+
+- 新增 `lib/pans-archive.js`：把「本轮原问 / 最终可见答复 / 成功读取的文件 / 答复里的原引用」四件存到 `.trace/pans/<session>-<turn>.json`；`lib/index.js` 接 `watchPansArchive`（每轮 flush），`lookup_expert_knowledge` 与 `expert_find` 返回值里带本轮候选，供后续做「答案-证据一致性」核对。默认开，`settings.pansArchive=false` 可关。3 条单测。
+- 口径（2026-11-25 用户裁定 A）：**不拟合 `p_ans`**，降级为三条规则闸门（引用覆盖 / 越档作答 / 无据断言），只标注不拦截；界面继续保持「回答可信度：未核验」。
+- 交接文档 `docs/handoff-host-pre-send-hook.md`：钩子超时改为**不放行原稿**（返回安全提示或暂缓），补两条验收（未调用检查、400ms 超时）。
+
 ## 2.3.44
 
 - `scripts/check-turn.mjs` 固化 A 方案（GPT 11-24 04:03）：匹配度 `<60` 且本轮没读库内原文时，回答里必须出现「要不要…去查/补/按调研流程」这类问句；否则判「低分没读候选，也没问要不要去查」。明显无关的候选仍不强制读。
