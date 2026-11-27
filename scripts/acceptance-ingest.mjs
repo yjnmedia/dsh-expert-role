@@ -3,11 +3,12 @@
 // 在隔离的临时库根里跑，不动真库。运行：node scripts/acceptance-ingest.mjs
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import assert from 'node:assert/strict'
 
 const REAL = 'E:/000Dev/AIExperts'
 const STAMP = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
-const BASE = path.resolve('.tmp', `acceptance-${STAMP}`)
+const BASE = path.join(os.tmpdir(), `dsh-expert-role-acceptance-${STAMP}`)
 const ROOT = path.join(BASE, 'lib')
 const SRC = path.join(BASE, 'src')
 const STANDARD_REL = '08-专业技术/expert-library/references/kb-content-admission-standard.md'
@@ -209,3 +210,9 @@ assert.match(hitText, /acceptance-gate-probe|验收探针/, '检索应命中刚�
 record('检索读回刚入库的资料', `${hit.count ?? 0} 条`)
 
 console.log(JSON.stringify({ root: ROOT, cases: results.length, pass: results.length }, null, 1))
+// 验收用的临时库根用完即删，避免 .tmp 里攒目录；删不掉只是留垃圾，不影响结论
+try {
+  fs.rmSync(BASE, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 })
+} catch (error) {
+  console.log(`[warn] 临时目录没删掉（不影响结果）：${BASE}：${error.message}`)
+}

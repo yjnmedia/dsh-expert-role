@@ -27,7 +27,8 @@
     "acceptance:ingest": "node scripts/acceptance-ingest.mjs",
     "validate:phit": "node scripts/validate-phit.mjs benchmarks/phit-calib-20261125.json",
     "observe:phit": "node scripts/observe-phit.mjs",
-    "find:low-ask": "node scripts/find-low-ask.mjs"
+    "find:low-ask": "node scripts/find-low-ask.mjs",
+    "export:library": "node scripts/export-library.mjs"
   },
   "dsh": {
     "bundle": {

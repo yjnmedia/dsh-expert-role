@@ -5,7 +5,8 @@
 - 新增 `test/rule-gate.test.js` 8 条：结构检查、凭据放行、没读标准被拦、理由太短、换版失效后重读放行、结构不达标不写 manifest、放行后 `manifest.reviews` 记 `rule` 与 `note`、标准文件缺失拒绝入库。
 - 新增 `scripts/acceptance-ingest.mjs`（`npm run acceptance:ingest`）：在隔离临时库根里走真实入口——`GET /expert-role/api/rule` 取凭据、`expert_ingest` 提交、`lookup_expert_knowledge` 读回——7 条全过：没读标准、理由不足 40 字、正文缺首段/参考文献、标准换版后旧凭据失效都被拦下；重读后合格资料搬进 `references/`、写进 `index.md` 与 `manifest.json`、检索命中。
 - `scripts/host-smoke.mjs` 改为校验 2 条静态提示词（`expert-role:consult-rule` order 4950、`expert-role:ingest-rule` order 4951）。
-- 8 视图冒烟、`client-smoke`、`host-smoke`（16 工具 / 25 路由 / 2 提示词）、`acceptance:ingest` 通过；全量 330 项全过。
+- 新增 `scripts/export-library.mjs`（`npm run export:library -- --out <目录>`，可加 `--root` 换库根、`--exclude <目录>` 跳过、`--verify` 只核对、`--force` 覆盖）：把专家库整库导出成离线副本，跳过 `.cache`/`node_modules`/`.tmp`/`.git`，写 `export-manifest.json`（导出时间、库根与来源、排除项、文件数、总字节、逐文件 sha256、各专家标题与条数）；`--verify` 重算哈希比对，报缺文件/被改/多出的文件。4 条单测（导出跳过缓存、`--exclude` 生效、改动后 verify 报 changed、非空目标需 `--force`）。
+- 8 视图冒烟、`client-smoke`、`host-smoke`（16 工具 / 25 路由 / 2 提示词）、`acceptance:ingest` 通过；全量 334 项 333 过，剩 1 败来自另一会话新增的 2 份 ai-image 资料未登记 manifest（不属本版范围）。
 
 ## 2.3.67
 
