@@ -203,6 +203,19 @@ await expectReject(
 )
 
 // ⑤ 标准换版后旧凭据失效
+// ④d 只换了节标题、正文还留着勾选清单 → 拦下
+const withTrace = GOOD_DOC.replace('## 已知限制', '## 已知限制\n\n- [x] 下一轮再补两条来源。')
+await expectReject(
+  '只换标题留勾选清单被拦下',
+  {
+    expert: 'guide',
+    source: source('a3d.md', withTrace),
+    ruleReadId: read.payload.id,
+    review: '这份资料用来验收项目痕迹拦截，依据是入库标准第九行与 rule-gate.js 的模板检查，可以给维护者复现只换标题不换正文的情况。',
+  },
+  /项目痕迹/,
+)
+
 const standardPath = path.join(ROOT, STANDARD_REL)
 fs.appendFileSync(standardPath, '\n<!-- 验收：换版 --' + STAMP + ' -->\n', 'utf8')
 await expectReject(

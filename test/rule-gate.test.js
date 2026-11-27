@@ -11,6 +11,7 @@ import {
   checkGate,
   checkSources,
   checkStructure,
+  checkTemplate,
   forgetReads,
   readRule,
   referenceEntries,
@@ -245,4 +246,33 @@ test('引用指向不存在的库内文件时，入库被拦且原文不搬走',
     /文件不存在/,
   )
   assert.ok(await stat(file), '被拦下时原文还在')
+})
+
+test('模板检查：正文留着勾选清单算项目痕迹，只换节标题不够', () => {
+  const doc = GOOD_DOC.replace('- 负面词放最后，权重 1.2。', '- [x] 负面词放最后，权重 1.2。')
+  assert.equal(checkTemplate(GOOD_DOC).length, 0, '没有痕迹时放行')
+  assert.ok(checkTemplate(doc).some((m) => /项目痕迹（勾选清单）/.test(m)))
+})
+
+test('模板检查：账本类说法被拦下', () => {
+  const doc = GOOD_DOC.replace('- 负面词放最后，权重 1.2。', '- 负面词放最后，这是进度账本里记下的结论。')
+  assert.ok(checkTemplate(doc).some((m) => /项目痕迹（账本类说法）/.test(m)))
+})
+
+test('模板检查：进度状态表被拦下', () => {
+  const doc = GOOD_DOC.replace('- 负面词放最后，权重 1.2。', '| done | 负面词放最后 |')
+  assert.ok(checkTemplate(doc).some((m) => /项目痕迹（进度状态表）/.test(m)))
+})
+
+test('模板检查：工作日志时间戳被拦下', () => {
+  const doc = GOOD_DOC.replace('- 负面词放最后，权重 1.2。', '- 负面词放最后，权重 1.2（2026-11-27T06:45:14.737Z 记录）。')
+  assert.ok(checkTemplate(doc).some((m) => /项目痕迹（工作日志时间戳）/.test(m)))
+})
+
+test('模板检查：代码块里的勾选清单是示例，不算项目痕迹', () => {
+  const doc = GOOD_DOC.replace(
+    '- 模板：`<正向词>，<负面词>，权重 1.2`。',
+    ['```markdown', '- [ ] <任务一>', '- [x] <任务二>', '```'].join('\n'),
+  )
+  assert.equal(checkTemplate(doc).length, 0)
 })
