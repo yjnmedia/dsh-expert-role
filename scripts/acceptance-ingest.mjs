@@ -111,6 +111,11 @@ const GOOD_DOC = `# 验收探针资料：入库闸门怎么验
 2. 再提交入库，理由写清用途、依据与复用方式。
 3. 正文首段放在第一个二级标题之前，文末列参考文献。
 
+## 可复用模板或案例
+
+- 模板：标题＝读者会查的问题；首段＝用途、对象、内容、依据；正文四节；文末参考文献逐条可定位。
+- 案例：本文件就是按这份模板写的一份验收样例。
+
 ## 已知限制
 
 本资料是验收用的样例，结论只覆盖闸门行为，不涉及检索质量评测。
@@ -169,6 +174,32 @@ await expectReject(
     review: '这份资料用来验收正文结构检查，依据是入库标准第 9 行与 rule-gate.js 的结构检查函数，可以给维护者复现。',
   },
   /首段没有讲清|没有可定位的来源/,
+)
+
+// ④b 缺模板节（无「可复用模板或案例」）→ 拦下
+const noTemplate = GOOD_DOC.replace(/## 可复用模板或案例[\s\S]*?(?=## 已知限制)/, '')
+await expectReject(
+  '缺模板节被拦下',
+  {
+    expert: 'guide',
+    source: source('a3b.md', noTemplate),
+    ruleReadId: read.payload.id,
+    review: '这份资料用来验收模板缺节拦截，依据是入库标准第七行与 rule-gate.js 的模板检查，可以给维护者复现。',
+  },
+  /模板缺节/,
+)
+
+// ④c 正文写项目待办 → 拦下
+const withTodo = GOOD_DOC.replace('## 已知限制', '## 已知限制\n\n- 待办：下一轮再补两条来源。')
+await expectReject(
+  '正文带项目待办被拦下',
+  {
+    expert: 'guide',
+    source: source('a3c.md', withTodo),
+    ruleReadId: read.payload.id,
+    review: '这份资料用来验收项目管理词拦截，依据是入库标准第八行与 rule-gate.js 的模板检查，可以给维护者复现。',
+  },
+  /项目管理词/,
 )
 
 // ⑤ 标准换版后旧凭据失效

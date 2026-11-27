@@ -10,6 +10,9 @@ import { readRule } from '../lib/rule-gate.js'
 
 const RULE_BODY = '# 入库标准（测试用）\n\n正文第一条，够长就行，说明这份资料解决什么问题、依据哪些来源、能怎么复用。\n\n## 参考文献\n\n[1] demo/references/index.md:1 — 演示索引\n'
 
+// 统一模板的四个正文节（测试 fixture 必须写全，否则模板检查会拦）
+const SECTIONS = '## 适用范围与关键结论\n\n适用于写提示词的场合；主结论是负面词放最后、权重 1.2。\n\n## 方法或查阅表\n\n先写正向词，再放负面词，权重 1.2。\n\n## 可复用模板或案例\n\n模板：<正向词>，<负面词>，权重 1.2。\n\n## 已知限制\n\n自查记录，未逐平台验证。\n\n'
+
 async function seedRule(root) {
   const dir = join(root, '08-专业技术', 'expert-library', 'references')
   await mkdir(dir, { recursive: true })
@@ -42,7 +45,7 @@ async function seedExpert() {
   return { root, library }
 }
 
-async function seedMaterial(root, name = '新调研', body = '# 提示词新发现\n\n负面词要放在最后，权重 1.2 更稳。第二句不取。首段再补几个字，凑够四十个字符，测试才认这份资料站得住。\n\n## 参考文献\n\n[1] demo/references/index.md:1 — 演示索引\n') {
+async function seedMaterial(root, name = '新调研', body = '# 提示词新发现\n\n负面词要放在最后，权重 1.2 更稳。第二句不取。首段再补几个字，凑够四十个字符，测试才认这份资料站得住。\n\n' + SECTIONS + '## 参考文献\n\n[1] demo/references/index.md:1 — 演示索引\n') {
   const dir = join(root, 'materials', name)
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, '调研报告.md'), body, 'utf8')
@@ -140,7 +143,7 @@ test('两级目录下的专家也能 ingest：manifest 路径要跟着大类走'
   await seedRule(root)
   const source = join(root, '材料', '报告.md')
   await mkdir(join(root, '材料'), { recursive: true })
-  await writeFile(source, '# 两级目录测试\n\n这份资料用来说明两级目录下的专家能不能正常入库，首段要讲清用途、对象、内容和依据，所以这里写满四十个字以上，让结构检查通过。\n\n## 参考文献\n\n[1] 08-专业技术/expert-library/references/kb-content-admission-standard.md:1 — 测试用标准\n', 'utf8')
+  await writeFile(source, '# 两级目录测试\n\n这份资料用来说明两级目录下的专家能不能正常入库，首段要讲清用途、对象、内容和依据，所以这里写满四十个字以上，让结构检查通过。\n\n' + SECTIONS + '## 参考文献\n\n[1] 08-专业技术/expert-library/references/kb-content-admission-standard.md:1 — 测试用标准\n', 'utf8')
   const result = await ingestSource(library, { expert: 'demo', source, title: '两级目录测试', gate: await gateOf(library) })
   assert.equal(result.expert, 'demo')
   assert.match(result.path, /^references\//)
