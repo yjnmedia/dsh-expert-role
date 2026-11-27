@@ -22,6 +22,8 @@ export const STATE_NAMES = [
   'fillSteps',
   'fillExperts',
   'gap',
+  'cotTranslate',
+  'cotQuality',
   'modeBusy',
   'dataDir',
   'dataDirInput',

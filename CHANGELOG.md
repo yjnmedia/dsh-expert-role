@@ -1,7 +1,14 @@
+## 2.3.68（未发布）
+
+- 新增 `lib/rule-gate.js`：入库前必须先读入库标准全文拿到一次性凭据（`expert_rule_read`，一小时内有效、标准换版即失效），再带至少 40 字审查理由提交；正文首段不足 40 字或缺「## 参考文献」/编号引用也拦下。缺一项就不搬文件、不写 manifest。
+- `expert_ingest` 增 `ruleReadId`、`review` 两个必填参数；`GET /expert-role/api/rule` 返回标准全文与版本；会话动态的「写到库外的资料」入库框加了「读入库标准」按钮与审查理由输入，两个都齐才允许点「入库」。
+- 新增 `test/rule-gate.test.js` 8 条：结构检查、凭据放行、没读标准被拦、理由太短、换版失效后重读放行、结构不达标不写 manifest、放行后 `manifest.reviews` 记 `rule` 与 `note`、标准文件缺失拒绝入库。
+- 8 视图冒烟、`client-smoke`、`host-smoke`（16 工具 / 25 路由）通过；全量 327 项 326 过，1 败是别的会话新增的 `ui-interaction/guided-intake-change-review_20261126.md` 未登记。
+
 ## 2.3.67
 
 - 新增 `lib/pans-archive.js`：把「本轮原问 / 最终可见答复 / 成功读取的文件 / 答复里的原引用」四件存到 `.trace/pans/<session>-<turn>.json`；`lib/index.js` 接 `watchPansArchive`（每轮 flush），`lookup_expert_knowledge` 与 `expert_find` 返回值里带本轮候选，供后续做「答案-证据一致性」核对。默认开，`settings.pansArchive=false` 可关。3 条单测。
-- 口径（2026-11-25 用户裁定 A）：**不拟合 `p_ans`**，降级为三条规则闸门（引用覆盖 / 越档作答 / 无据断言），只标注不拦截；界面继续保持「回答可信度：未核验」。
+- 口径（2026-11-25 裁定 A，**2026-11-27 用户撤销**）：~~不拟合 `p_ans`、只标注不拦截、界面显示「回答可信度：未核验」~~。现在工具输出只报「匹配度 NN/100、命中 N 条」，不再让模型写「未核验」；置信度做出来之前，对用户只显示匹配度。三档红黄绿只留在离线评测里，不进界面。
 - 交接文档 `docs/handoff-host-pre-send-hook.md`：钩子超时改为**不放行原稿**（返回安全提示或暂缓），补两条验收（未调用检查、400ms 超时）。
 
 ## 2.3.44

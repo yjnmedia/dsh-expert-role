@@ -214,7 +214,7 @@ const dataDirFixture = {
 
 // useState 顺序的唯一事实来源在 scripts/panel-states.mjs；
 // 这里只给每个状态一个值。插队少登记会在 test/panel-states.test.js 里报错。
-function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOverride, logOverride) {
+function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOverride, logOverride, stateOverride) {
   return buildSeq({
     experts: expertsList,
     open: openId || null,
@@ -238,6 +238,8 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOver
     fillSteps: 2,
     fillExperts: [],
     gap: 0.2,
+    cotTranslate: false,
+    cotQuality: 'literal',
     modeBusy: false,
     dataDir: dataDirFixture,
     dataDirInput: dataDirFixture.active,
@@ -263,6 +265,7 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOver
     plans: {},
     planPending: {},
     outside: outsideFixture,
+    ...(stateOverride || {}),
   })
 }
 
@@ -274,6 +277,7 @@ const tabs = [
   ['动态·调用记录', seqFor('records', experts, null, '', 'evidence', 'trace')],
   ['动态·自检', seqFor('records', experts, null, '', 'evidence', 'audit')],
   ['设置·检索与调度', seqFor('settings', experts, null, '', 'retrieval')],
+  ['设置·思考翻译', seqFor('settings', experts, null, '', 'cot')],
   ['空库', seqFor('experts', [], null, '')],
 ]
 
@@ -411,6 +415,52 @@ for (const [name, seq] of tabs) {
   drive = null
 }
 
+// 设置页「思考翻译」段：开关必须单独成段
+{
+  drive = { seq: seqFor('settings', experts, null, '', 'cot'), i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('思考翻译')) throw new Error('设置页缺少「思考翻译」页内分段')
+  if (!text.includes('思考过程翻译')) throw new Error('设置页缺少「思考过程翻译」块')
+  if (!text.includes('翻译开关')) throw new Error('设置页缺少翻译开关')
+  if (!text.includes('不翻')) throw new Error('翻译开关缺少「不翻」')
+  if (!text.includes('翻成中文')) throw new Error('翻译开关缺少「翻成中文」')
+  if (text.includes('译文风格')) throw new Error('关掉翻译时不该出现「译文风格」')
+  if (text.includes('800–1200 token')) throw new Error('关掉翻译时不该出现 token 估算')
+  if (text.includes('界面语言')) throw new Error('「思考翻译」段里混进了界面语言的设置')
+  drive = null
+}
+
+// 设置页「思考翻译」段：打开后才出现译文风格；只解释选中的那一档，释义与花费各占一行
+{
+  drive = { seq: seqFor('settings', experts, null, '', 'cot', null, null, { cotTranslate: true, cotQuality: 'human' }), i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('译文风格')) throw new Error('打开翻译后缺少译文风格')
+  if (!text.includes('机器翻译')) throw new Error('译文风格缺少「机器翻译」')
+  if (!text.includes('说人话（用模型）')) throw new Error('译文风格缺少「说人话（用模型）」')
+  if (!text.includes('说人话（用模型）：走你已配的模型')) throw new Error('选「说人话」时没解释这一档')
+  if (!text.includes('花费：大约每一千字 800–1200 token')) throw new Error('选「说人话」时没写花费')
+  if (text.includes('机器翻译：走免费匿名端点')) throw new Error('选「说人话」时不该再解释机器翻译')
+  if (text.includes('花费：不花 token')) throw new Error('选「说人话」时不该出现机器翻译的花费')
+  drive = null
+}
+
+// 选机器翻译时，说明与花费切到机器翻译那一档
+{
+  drive = { seq: seqFor('settings', experts, null, '', 'cot', null, null, { cotTranslate: true, cotQuality: 'literal' }), i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('机器翻译：走免费匿名端点')) throw new Error('选「机器翻译」时没解释这一档')
+  if (!text.includes('花费：不花 token')) throw new Error('选「机器翻译」时没写花费')
+  if (text.includes('说人话（用模型）：走你已配的模型')) throw new Error('选「机器翻译」时不该再解释说人话')
+  if (text.includes('花费：大约每一千字')) throw new Error('选「机器翻译」时不该出现说人话的花费')
+  drive = null
+}
+
 // 调用记录必须按会话分组，并把「用到的专家」写出来
 {
   drive = { seq: tabs[4][1], i: 0 }
@@ -531,3 +581,28 @@ if (failures.length > 0) {
   process.exit(1)
 }
 console.log('OK：左栏入口「' + row.spec.label() + '」，' + tabs.length + ' 个视图渲染通过')
+
+// 老宿主没有 conversation.chat.reasoning.body 这个插槽时：开关必须置灰并写明原因，
+// 而不是让用户打开一个永远不生效的开关。
+{
+  api.apply({
+    effect(fn) { const d = fn(); return typeof d === 'function' ? d : () => {} },
+    slots: {
+      inject(name, factory) {
+        if (name === 'conversation.chat.reasoning.body') throw new Error('unknown slot')
+        return factory()
+      },
+      register(spec, component) {
+        if (spec.name === 'main') page = component
+        return () => {}
+      },
+    },
+  })
+  drive = { seq: seqFor('settings', experts, null, '', 'cot'), i: 0 }
+  collected = []
+  walk({ type: page, props: {} }, collected)
+  const text = collected.map((node) => textsOf(node, [])).flat().join('\n')
+  if (!text.includes('没有思考块插槽')) throw new Error('缺插槽时设置页没有写明原因')
+  if (!text.includes('升级')) throw new Error('缺插槽时的提示没说该怎么办')
+  drive = null
+}
