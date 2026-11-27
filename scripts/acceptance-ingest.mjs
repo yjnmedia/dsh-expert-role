@@ -1,0 +1,211 @@
+// 真实入口验收：走插件注册的工具（expert_rule_read / expert_ingest / lookup_expert_knowledge）
+// 和注册的路由（GET /expert-role/api/rule），验证入库闸门的四种拦截与一次合格入库。
+// 在隔离的临时库根里跑，不动真库。运行：node scripts/acceptance-ingest.mjs
+import fs from 'node:fs'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+
+const REAL = 'E:/000Dev/AIExperts'
+const STAMP = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+const BASE = path.resolve('.tmp', `acceptance-${STAMP}`)
+const ROOT = path.join(BASE, 'lib')
+const SRC = path.join(BASE, 'src')
+const STANDARD_REL = '08-专业技术/expert-library/references/kb-content-admission-standard.md'
+
+fs.rmSync(BASE, { recursive: true, force: true })
+fs.mkdirSync(ROOT, { recursive: true })
+fs.mkdirSync(SRC, { recursive: true })
+// 只搬验收要用到的两个专家目录：guide（接收资料）与 expert-library（装入库标准）
+for (const id of ['guide', '08-专业技术/expert-library']) {
+  fs.cpSync(path.join(REAL, id), path.join(ROOT, id), { recursive: true })
+}
+process.env.DSH_EXPERT_ROOT = ROOT
+
+const mod = await import('../lib/index.js')
+
+const seen = { tools: [], routes: [] }
+const ctx = {
+  on: () => () => {},
+  effect: (fn) => {
+    const dispose = fn()
+    return typeof dispose === 'function' ? dispose : () => {}
+  },
+  skills: { registerProvider: () => () => {} },
+  tools: {
+    register(definition) {
+      seen.tools.push(definition)
+      return () => {}
+    },
+  },
+  webServer: {
+    register(route) {
+      seen.routes.push(route)
+      return () => {}
+    },
+  },
+  systemPrompt: { section: () => () => {} },
+  logger: () => ({ info() {}, warn() {}, error() {} }),
+}
+mod.apply(ctx, {})
+
+const tool = (name) => {
+  const found = seen.tools.find((t) => t.name === name)
+  assert.ok(found, `没有注册工具 ${name}`)
+  return found
+}
+const exec = { agent: { session: { id: 'acceptance' } } }
+
+function callRoute(urlPath, init = {}) {
+  const route = seen.routes.find((r) => r.path === urlPath)
+  assert.ok(route, `没有注册路由 ${urlPath}`)
+  let status = 0
+  let body = ''
+  const req = {
+    method: init.method ?? 'GET',
+    url: urlPath,
+    headers: { host: '127.0.0.1' },
+    socket: { remoteAddress: '127.0.0.1' },
+    on(event, fn) {
+      if (event === 'data' && init.body) fn(Buffer.from(init.body))
+      if (event === 'end') fn()
+      return req
+    },
+    async *[Symbol.asyncIterator]() {
+      if (init.body) yield Buffer.from(init.body)
+    },
+  }
+  const res = {
+    writeHead(code) {
+      status = code
+    },
+    end(chunk = '') {
+      body += String(chunk)
+    },
+    setHeader() {},
+  }
+  return Promise.resolve(route.handler(req, res))
+    .then((payload) => (payload === undefined ? JSON.parse(body || '{}') : payload))
+    .then((payload) => ({ status, payload }))
+}
+
+const source = (name, text) => {
+  const file = path.join(SRC, name)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, text, 'utf8')
+  return file
+}
+
+const GOOD_DOC = `# 验收探针资料：入库闸门怎么验
+
+这份资料用于验收专家库的入库闸门：说明一次合格入库需要哪些条件、怎么从正常入口复现四种拦截、以及入库后怎么确认能被检索读回。适用对象是维护专家库的开发者，依据是入库标准与闸门源码。
+
+## 适用范围与关键结论
+
+- 一次合格入库需要三件：读标准拿到的凭据、至少 40 字的审查理由、含首段与参考文献的正文。
+- 四条拦截分别对应凭据缺失、标准换版、理由过短、正文不合格。
+
+## 方法或查阅表
+
+1. 先读标准取凭据。
+2. 再提交入库，理由写清用途、依据与复用方式。
+3. 正文首段放在第一个二级标题之前，文末列参考文献。
+
+## 已知限制
+
+本资料是验收用的样例，结论只覆盖闸门行为，不涉及检索质量评测。
+
+## 参考文献
+
+- 08-专业技术/expert-library/references/kb-content-admission-standard.md:9 — 入库验收的三条要求
+`
+
+const results = []
+const record = (name, detail) => {
+  results.push({ name, ok: true, detail })
+  console.log(`✓ ${name}${detail ? '：' + detail : ''}`)
+}
+
+async function expectReject(name, args, pattern) {
+  expectReject.case = name
+  try {
+    await tool('expert_ingest').execute(args, exec)
+  } catch (error) {
+    assert.match(String(error.message), pattern, `${name}：拦下理由不对 → ${error.message}`)
+    record(name, String(error.message).slice(0, 60))
+    return
+  }
+  throw new Error(`${name}：本该被拦下，却入库成功`)
+}
+
+// ① 没读标准
+await expectReject(
+  '没读标准被拦下',
+  { expert: 'guide', source: source('a1.md', GOOD_DOC), ruleReadId: '', review: '这份资料用来验收入库闸门，依据是入库标准与闸门源码，可以给维护者复现四种拦截。' },
+  /还没读入库标准/,
+)
+
+// ② 读标准拿凭据（真实入口：GET /expert-role/api/rule）
+const read = await callRoute('/expert-role/api/rule')
+assert.equal(read.payload.ok, true, 'GET /api/rule 应返回 ok')
+assert.ok(read.payload.id, 'GET /api/rule 应返回读取凭据 id')
+assert.match(read.payload.version, /^kb-admission@[0-9a-f]{8}$/, 'GET /api/rule 应返回版本号')
+record('GET /expert-role/api/rule 取到凭据', `${read.payload.version}`)
+
+// ③ 审查理由不足 40 字
+await expectReject(
+  '理由太短被拦下',
+  { expert: 'guide', source: source('a2.md', GOOD_DOC), ruleReadId: read.payload.id, review: '太短了' },
+  /审查理由太短/,
+)
+
+// ④ 正文缺首段与参考文献
+await expectReject(
+  '正文不合格被拦下',
+  {
+    expert: 'guide',
+    source: source('a3.md', '# 只有标题\n\n## 小节\n\n没有首段，也没有参考文献段。\n'),
+    ruleReadId: read.payload.id,
+    review: '这份资料用来验收正文结构检查，依据是入库标准第 9 行与 rule-gate.js 的结构检查函数，可以给维护者复现。',
+  },
+  /首段没有讲清|没有可定位的来源/,
+)
+
+// ⑤ 标准换版后旧凭据失效
+const standardPath = path.join(ROOT, STANDARD_REL)
+fs.appendFileSync(standardPath, '\n<!-- 验收：换版 --' + STAMP + ' -->\n', 'utf8')
+await expectReject(
+  '标准换版后旧凭据被拦下',
+  { expert: 'guide', source: source('a4.md', GOOD_DOC), ruleReadId: read.payload.id, review: '这份资料用来验收换版失效，依据是入库标准与闸门源码，可以给维护者复现换版后的拦截。' },
+  /已换版/,
+)
+
+// ⑥ 重读新版本后合格入库
+const reread = await callRoute('/expert-role/api/rule')
+assert.notEqual(reread.payload.version, read.payload.version, '换版后版本号应变化')
+const okSource = source('probe-ok.md', GOOD_DOC)
+const ok = await tool('expert_ingest').execute(
+  {
+    expert: 'guide',
+    source: okSource,
+    title: '验收探针资料：入库闸门怎么验',
+    slug: 'acceptance-gate-probe',
+    ruleReadId: reread.payload.id,
+    review: '这份资料用来验收专家库的入库闸门：四种拦截与一次合格入库都能照它复现，依据是入库标准与 rule-gate.js 源码，可给后续维护者当回归样例。',
+  },
+  exec,
+)
+assert.ok(fs.existsSync(path.join(ROOT, 'guide', 'references', 'acceptance-gate-probe.md')), '合格资料应搬进专家 references')
+assert.ok(!fs.existsSync(okSource), '原文应被搬走（不留副本）')
+const index = fs.readFileSync(path.join(ROOT, 'guide', 'references', 'index.md'), 'utf8')
+assert.match(index, /acceptance-gate-probe/, 'index.md 应登记新资料')
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'guide', 'manifest.json'), 'utf8'))
+assert.ok(JSON.stringify(manifest).includes('acceptance-gate-probe'), 'manifest 应登记新资料')
+record('合格资料入库并登记', String(ok.text ?? '').split('\n')[0])
+
+// ⑦ 检索能读回
+const hit = await tool('lookup_expert_knowledge').execute({ query: '入库闸门 验收探针', expert: 'guide' }, exec)
+const hitText = JSON.stringify(hit)
+assert.match(hitText, /acceptance-gate-probe|验收探针/, '检索应命中刚入库的资料')
+record('检索读回刚入库的资料', `${hit.count ?? 0} 条`)
+
+console.log(JSON.stringify({ root: ROOT, cases: results.length, pass: results.length }, null, 1))

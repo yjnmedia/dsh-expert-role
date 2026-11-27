@@ -1,9 +1,11 @@
-## 2.3.68（未发布）
+## 2.3.68（2026-11-27）
 
 - 新增 `lib/rule-gate.js`：入库前必须先读入库标准全文拿到一次性凭据（`expert_rule_read`，一小时内有效、标准换版即失效），再带至少 40 字审查理由提交；正文首段不足 40 字或缺「## 参考文献」/编号引用也拦下。缺一项就不搬文件、不写 manifest。
 - `expert_ingest` 增 `ruleReadId`、`review` 两个必填参数；`GET /expert-role/api/rule` 返回标准全文与版本；会话动态的「写到库外的资料」入库框加了「读入库标准」按钮与审查理由输入，两个都齐才允许点「入库」。
 - 新增 `test/rule-gate.test.js` 8 条：结构检查、凭据放行、没读标准被拦、理由太短、换版失效后重读放行、结构不达标不写 manifest、放行后 `manifest.reviews` 记 `rule` 与 `note`、标准文件缺失拒绝入库。
-- 8 视图冒烟、`client-smoke`、`host-smoke`（16 工具 / 25 路由）通过；全量 327 项 326 过，1 败是别的会话新增的 `ui-interaction/guided-intake-change-review_20261126.md` 未登记。
+- 新增 `scripts/acceptance-ingest.mjs`（`npm run acceptance:ingest`）：在隔离临时库根里走真实入口——`GET /expert-role/api/rule` 取凭据、`expert_ingest` 提交、`lookup_expert_knowledge` 读回——7 条全过：没读标准、理由不足 40 字、正文缺首段/参考文献、标准换版后旧凭据失效都被拦下；重读后合格资料搬进 `references/`、写进 `index.md` 与 `manifest.json`、检索命中。
+- `scripts/host-smoke.mjs` 改为校验 2 条静态提示词（`expert-role:consult-rule` order 4950、`expert-role:ingest-rule` order 4951）。
+- 8 视图冒烟、`client-smoke`、`host-smoke`（16 工具 / 25 路由 / 2 提示词）、`acceptance:ingest` 通过；全量 330 项全过。
 
 ## 2.3.67
 
