@@ -54,8 +54,8 @@ test('词法回退时不带参考分', async (t) => {
     (tool) => tool.name === 'lookup_expert_knowledge',
   )
   const result = await lookup.execute({ query: '行高' })
-  assert.match(result.text, /匹配度未评估/, '词法回退显示未评估，但不编数字')
-  assert.doesNotMatch(result.text, /匹配度 \d+\/100/)
+  assert.doesNotMatch(result.text, /未评估/, '词法回退不写「未评估」')
+  assert.doesNotMatch(result.text, /匹配度 \d+\/100/, '不编匹配度数字')
 })
 
 test('lookup 命中时写一条 kind:lookup 的 trace', async (t) => {
