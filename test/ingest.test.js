@@ -150,3 +150,22 @@ test('两级目录下的专家也能 ingest：manifest 路径要跟着大类走'
   assert.ok(index.includes(result.path), '索引要写在大类目录下，而不是库根')
   await assert.rejects(stat(join(root, 'demo')), '库根下不该冒出同名专家目录')
 })
+
+test('入库写满三表：titles、summaries、index 都要有', async () => {
+  const { root, library } = await seedExpert()
+  const dir = await seedMaterial(root)
+  const result = await ingestSource(library, { expert: 'demo', source: dir, gate: await gateOf(library) })
+  const manifest = JSON.parse(await readFile(join(root, 'demo', 'manifest.json'), 'utf8'))
+  assert.equal(manifest.titles[result.path], result.title, '标题进 titles')
+  assert.equal(manifest.summaries[result.path], result.summary, '一句话结论进 summaries')
+  const index = await readFile(join(root, 'demo', 'references', 'index.md'), 'utf8')
+  assert.ok(index.includes(result.path), '索引里要有这一行')
+})
+
+test('中文标题不给 slug 时文件名可读，不再退化成 material-<时间戳>', async () => {
+  const { root, library } = await seedExpert()
+  const dir = await seedMaterial(root)
+  const result = await ingestSource(library, { expert: 'demo', source: dir, gate: await gateOf(library) })
+  assert.doesNotMatch(result.path, /material-/, '不能再用 material- 兜底')
+  assert.match(result.path, /提示词新发现/, '文件名要能看出是什么资料')
+})

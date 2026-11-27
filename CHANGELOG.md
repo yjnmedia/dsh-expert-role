@@ -1,3 +1,9 @@
+## 2.3.69（2026-11-27）
+
+- 修 `lib/ingest.js`：入库时把 `summary` 写进 `manifest.summaries`。此前只写 `titles`、`topics.files` 与 `reviews`，三表缺 `summaries` 一表，与入库标准第 8 条「文件 + `references/index.md` + manifest 的 `titles`/`summaries`」不一致；单元验收里「合格资料入库后三表齐全」原先就是红的。
+- 新增 `readableName()`：标题全中文且没传 `slug` 时，文件名不再退化成 `material-<时间戳>.md`，改用标题（去路径非法字符、压空白、限 40 字）；仍传 `slug` 时行为不变。
+- `test/ingest.test.js` 增 2 条（入库后 `summaries` 有值、全中文标题生成可读文件名）。全量 336 项 336 过；`acceptance:ingest` 7/7、`host-smoke` 16 工具 / 25 路由 / 2 提示词通过。
+
 ## 2.3.68（2026-11-27）
 
 - 新增 `lib/rule-gate.js`：入库前必须先读入库标准全文拿到一次性凭据（`expert_rule_read`，一小时内有效、标准换版即失效），再带至少 40 字审查理由提交；正文首段不足 40 字或缺「## 参考文献」/编号引用也拦下。缺一项就不搬文件、不写 manifest。
