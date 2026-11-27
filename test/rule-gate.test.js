@@ -6,7 +6,15 @@ import test from 'node:test'
 
 import { ExpertLibrary } from '../lib/library.js'
 import { ingestSource } from '../lib/ingest.js'
-import { RULE_REL, checkGate, checkStructure, forgetReads, readRule } from '../lib/rule-gate.js'
+import {
+  RULE_REL,
+  checkGate,
+  checkSources,
+  checkStructure,
+  forgetReads,
+  readRule,
+  referenceEntries,
+} from '../lib/rule-gate.js'
 
 const GOOD_BODY = [
   '# 入库标准（测试用）',
@@ -30,7 +38,7 @@ const GOOD_DOC = [
   '',
   '## 参考文献',
   '',
-  '[1] 自查记录 2026-11-27',
+'[1] demo/references/index.md:1 — 自查记录 2026-11-27',
   '',
 ].join('\n')
 
@@ -160,4 +168,69 @@ test('标准文件缺失时拒绝入库', async () => {
   const { root, library } = await seed()
   await rename(join(root, RULE_REL), join(root, 'missing.md'))
   await assert.rejects(() => readRule(library), /读不到入库标准/)
+})
+
+const BODY = (refs) =>
+  ['# 标题', '', '这段首段说明用途、对象、内容和依据，长度够四十个字，可以直接过结构检查这一关。', '', '## 参考文献', '', refs, ''].join('\n')
+
+test('来源检查：库内路径能解析就算可定位', async () => {
+  const { root } = await seed()
+  const missing = await checkSources(BODY('- demo/references/index.md:3 — 索引表'), { root })
+  assert.deepEqual(missing, [])
+})
+
+test('来源检查：库内路径不存在被拦下', async () => {
+  const { root } = await seed()
+  const missing = await checkSources(BODY('- demo/references/nope.md:1 — 不存在的文件'), { root })
+  assert.equal(missing.length, 1)
+  assert.match(missing[0], /文件不存在/)
+})
+
+test('来源检查：行号超出文件长度被拦下', async () => {
+  const { root } = await seed()
+  const missing = await checkSources(BODY('- demo/references/index.md:999 — 行号太远'), { root })
+  assert.equal(missing.length, 1)
+  assert.match(missing[0], /行号超出/)
+})
+
+test('来源检查：只有原文链接也算可定位', async () => {
+  const { root } = await seed()
+  const missing = await checkSources(
+    BODY('- [1] W3C. WCAG 2.5.8. 2023-10-05. https://www.w3.org/TR/WCAG22/'),
+    { root },
+  )
+  assert.deepEqual(missing, [])
+})
+
+test('来源检查：只写「待核」被拦下', async () => {
+  const { root } = await seed()
+  const missing = await checkSources(BODY('- [1] 华为开发者联盟（待核：原文没有可定位来源）'), { root })
+  assert.equal(missing.length, 1)
+  assert.match(missing[0], /待核|缺口/)
+})
+
+test('来源检查：作者与年份的书目可过', async () => {
+  const { root } = await seed()
+  const missing = await checkSources(BODY('1. 张三. 书名. 某出版社, 2019.'), { root })
+  assert.deepEqual(missing, [])
+})
+
+test('参考文献条目按列表项切分，续行并到上一条', () => {
+  const entries = referenceEntries(
+    ['## 参考文献', '', '- [1] 甲', '  续行内容', '- [2] 乙', '1. 丙', ''].join('\n'),
+  )
+  assert.equal(entries.length, 3)
+  assert.match(entries[0], /续行内容/)
+})
+
+test('引用指向不存在的库内文件时，入库被拦且原文不搬走', async () => {
+  forgetReads()
+  const { root, library } = await seed()
+  const rule = await readRule(library)
+  const file = await material(root, 'f', BODY('- demo/references/ghost.md:2 — 没有这份文件'))
+  await assert.rejects(
+    () => ingestSource(library, { expert: 'demo', source: file, gate: { ruleReadId: rule.id, review: REVIEW } }),
+    /文件不存在/,
+  )
+  assert.ok(await stat(file), '被拦下时原文还在')
 })

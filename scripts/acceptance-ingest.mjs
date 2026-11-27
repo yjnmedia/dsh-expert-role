@@ -203,7 +203,32 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'guide', 'manifest.j
 assert.ok(JSON.stringify(manifest).includes('acceptance-gate-probe'), 'manifest 应登记新资料')
 record('合格资料入库并登记', String(ok.text ?? '').split('\n')[0])
 
-// ⑦ 检索能读回
+// ⑦⑧ 来源不可定位：参考文献全是「待核」、指向不存在的库内文件 → 拦下且三表不动
+const crypto = await import('node:crypto')
+const digest = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+const manifestPath = path.join(ROOT, 'guide', 'manifest.json')
+const indexPath = path.join(ROOT, 'guide', 'references', 'index.md')
+const before = { manifest: digest(manifestPath), index: digest(indexPath) }
+const withRefs = (refs) => GOOD_DOC.replace(/\n## 参考文献[\s\S]*$/, `\n## 参考文献\n\n${refs}\n`)
+const REVIEW_OK = '这份资料用来验收入库闸门的来源检查，依据是入库标准第 9 条与 rule-gate.js 源码，可给维护者复现。'
+
+await expectReject(
+  '参考文献全是待核被拦下',
+  { expert: 'guide', source: source('a5.md', withRefs('- [1] 华为开发者联盟（待核：原文没有可定位来源）')), ruleReadId: reread.payload.id, review: REVIEW_OK },
+  /待核|缺口/,
+)
+
+await expectReject(
+  '参考文献指向不存在的库内文件被拦下',
+  { expert: 'guide', source: source('a6.md', withRefs('- 08-专业技术/expert-library/references/ghost-20261128.md:12 — 不存在')), ruleReadId: reread.payload.id, review: REVIEW_OK },
+  /文件不存在/,
+)
+
+assert.equal(digest(manifestPath), before.manifest, '被拦下后 manifest.json 不应变化')
+assert.equal(digest(indexPath), before.index, '被拦下后 references/index.md 不应变化')
+record('两次来源拦截后三表未变', 'manifest/index sha256 一致')
+
+// ⑨ 检索能读回
 const hit = await tool('lookup_expert_knowledge').execute({ query: '入库闸门 验收探针', expert: 'guide' }, exec)
 const hitText = JSON.stringify(hit)
 assert.match(hitText, /acceptance-gate-probe|验收探针/, '检索应命中刚入库的资料')
