@@ -228,6 +228,7 @@ function seqFor(tab, expertsList, openId, catOverride, subOverride, evidenceOver
     evidenceTab: evidenceOverride || 'sessionLog',
     modelState: { installed: false, dir: 'D:\\experts-demo\\models\\bge-small-zh', source: 'none', job: { status: 'idle' } },
     modelBusy: false,
+    researchPlans: [],
     cat: catOverride !== undefined ? catOverride : (tab === 'experts' ? '工程与交付' : ''),
     error: '',
     mode: 'on-request',

@@ -70,8 +70,8 @@ const ctx = {
 mod.apply(ctx, {})
 
 assert.equal(seen.providers.length, 1, '应注册一个 skills provider')
-assert.equal(seen.tools.length, 16, '应注册 16 个工具')
-assert.equal(seen.routes.length, 26, '应注册 26 条路由（含检索、资料目录三条、建会话、会话动态、模型下载、调研、库外产出、求方案、草稿审查、思考翻译、入库标准、全库完整性）')
+assert.equal(seen.tools.length, 19, '应注册 19 个工具（含 research_plan / research_note / research_next）')
+assert.equal(seen.routes.length, 27, '应注册 27 条路由（含检索、资料目录三条、建会话、会话动态、模型下载、调研、库外产出、求方案、草稿审查、思考翻译、入库标准、全库完整性、调研进度）')
 assert.equal(seen.prompts.length, 2, '应注册 2 条静态系统提示词（查库规则 + 入库规则）')
 for (const prompt of seen.prompts) {
   assert.match(prompt.name, /^[a-z0-9-]+:[a-z0-9-]+$/, '提示词 name 应为 命名空间:名称')
