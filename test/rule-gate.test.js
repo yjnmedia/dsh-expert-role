@@ -12,6 +12,7 @@ import {
   checkSources,
   checkStructure,
   checkTemplate,
+  checkUsage,
   forgetReads,
   readRule,
   referenceEntries,
@@ -31,7 +32,7 @@ const GOOD_BODY = [
 const GOOD_DOC = [
   '# 负面词权重',
   '',
-  '这份资料说明负面词的顺序与权重怎么放，依据是自查记录，能直接复用到写提示词的场合。',
+  '这份资料说明负面词的顺序与权重怎么放，依据是自查记录，能直接复用到写提示词的场合。什么时候用：写文生图提示词、要压住某个词又不想把画面写坏的时候。',
   '',
   '## 适用范围与关键结论',
   '',
@@ -81,6 +82,15 @@ async function material(root, name, body = GOOD_DOC) {
   await writeFile(file, body, 'utf8')
   return file
 }
+
+test('首段要有「什么时候用」，只写需要时不算', () => {
+  const noUse = GOOD_DOC.replace(/什么时候用：[^\n]*/, '')
+  assert.match(checkTemplate(noUse).join('|'), /缺「什么时候用/)
+  const tooShort = GOOD_DOC.replace(/什么时候用：[^\n]*/, '什么时候用：需要时')
+  assert.match(checkTemplate(tooShort).join('|'), /「什么时候用」后面太短/)
+  assert.deepEqual(checkUsage(GOOD_DOC), [])
+  assert.deepEqual(checkTemplate(GOOD_DOC), [])
+})
 
 test('结构检查：首段够长且有参考文献才通过', () => {
   assert.deepEqual(checkStructure(GOOD_DOC), { ok: true, missing: [] })

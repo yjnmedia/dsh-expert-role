@@ -98,7 +98,7 @@ const source = (name, text) => {
 
 const GOOD_DOC = `# 验收探针资料：入库闸门怎么验
 
-这份资料用于验收专家库的入库闸门：说明一次合格入库需要哪些条件、怎么从正常入口复现四种拦截、以及入库后怎么确认能被检索读回。适用对象是维护专家库的开发者，依据是入库标准与闸门源码。
+这份资料用于验收专家库的入库闸门：说明一次合格入库需要哪些条件、怎么从正常入口复现四种拦截、以及入库后怎么确认能被检索读回。适用对象是维护专家库的开发者，依据是入库标准与闸门源码。什么时候用：要动入库闸门、想知道合格入库需要满足哪些条件的时候。
 
 ## 适用范围与关键结论
 
@@ -214,6 +214,19 @@ await expectReject(
     review: '这份资料用来验收项目痕迹拦截，依据是入库标准第九行与 rule-gate.js 的模板检查，可以给维护者复现只换标题不换正文的情况。',
   },
   /项目痕迹/,
+)
+
+// ④e 首段没写「什么时候用」→ 拦下
+const noUsage = GOOD_DOC.replace(/什么时候用：[^\n]*/, '')
+await expectReject(
+  '首段缺「什么时候用」被拦下',
+  {
+    expert: 'guide',
+    source: source('a3e.md', noUsage),
+    ruleReadId: read.payload.id,
+    review: '这份资料用来验收「什么时候用」缺失拦截，依据是入库标准机器判定第 6 条与 rule-gate.js 的 checkUsage，可以给维护者复现。',
+  },
+  /什么时候用/,
 )
 
 const standardPath = path.join(ROOT, STANDARD_REL)
