@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { aggregateExperts, judgeFrom, decideExpert, readSourceText } from '../lib/classify.js'
+import { DOC_LIMIT, aggregateExperts, judgeFrom, decideExpert, readSourceText } from '../lib/classify.js'
 
 const top = (rows) => rows.map(([expert, score]) => ({ expert, score, rel: `${expert}/references/x.md` }))
 
@@ -102,6 +102,17 @@ test('插件判不出来时，指定谁就是谁，不算覆盖', () => {
 
 test('没有任何判断结果又没有 expert：拒绝', () => {
   assert.throws(() => decideExpert({}), /请传 expert/)
+})
+
+test('读资料正文：默认截 2000 字给判类用，limit:0 返回全文给闸门用', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'dsh-classify-limit-'))
+  const file = join(root, 'long.md')
+  const body = '# 长资料\n\n' + '正文'.repeat(1800) + '\n\n## 参考文献\n\n1. demo/references/index.md:1\n'
+  await writeFile(file, body, 'utf8')
+  assert.equal((await readSourceText(file)).length, DOC_LIMIT)
+  const full = await readSourceText(file, { limit: 0 })
+  assert.equal(full.length, body.length)
+  assert.match(full, /## 参考文献/)
 })
 
 test('读资料正文：文件直接读，目录取第一份 .md', async () => {

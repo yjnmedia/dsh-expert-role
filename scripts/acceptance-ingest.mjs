@@ -260,6 +260,32 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'guide', 'manifest.j
 assert.ok(JSON.stringify(manifest).includes('acceptance-gate-probe'), 'manifest 应登记新资料')
 record('合格资料入库并登记', String(ok.text ?? '').split('\n')[0])
 
+// ⑥b 长于 2000 字的合规资料也要能入库（闸门判全文，不能按判类的 2000 字截断判）
+const LONG_DOC =
+  GOOD_DOC.replace(
+    '## 方法或查阅表',
+    '## 方法或查阅表\n\n' + '逐条核对：写清条件、输入与判据，再决定是否放行。'.repeat(200),
+  ) + ''
+assert.ok(LONG_DOC.length > 4000, '长资料用例本身要够长')
+const longSource = source('probe-long.md', LONG_DOC)
+const longOk = await tool('expert_ingest').execute(
+  {
+    expert: 'guide',
+    source: longSource,
+    title: '验收探针资料：长于两千字也能入库',
+    slug: 'acceptance-long-probe',
+    ruleReadId: reread.payload.id,
+    review: '这份资料用来验收长资料的入库闸门：参考文献在四千字之后的文末，闸门必须判全文才看得到，依据是 classify.js 与 tools.js 的读法，可给维护者当回归样例。',
+  },
+  exec,
+)
+const longPath = path.join(ROOT, 'guide', 'references', 'acceptance-long-probe.md')
+assert.ok(fs.existsSync(longPath), '长资料应搬进专家 references')
+const longText = fs.readFileSync(longPath, 'utf8')
+assert.ok(longText.length > 4000, '搬进来的长资料不该被截断')
+assert.match(longText, /## 参考文献/, '文末参考文献应完整保留')
+record('长于 2000 字的合规资料能入库', `${longText.length} 字 / ${String(longOk.text ?? '').split('\n')[0]}`)
+
 // ⑦⑧ 来源不可定位：参考文献全是「待核」、指向不存在的库内文件 → 拦下且三表不动
 const crypto = await import('node:crypto')
 const digest = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
