@@ -1,98 +1,95 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, rm, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import { ExpertLibrary } from '../lib/library.js'
-import { createToolDefinitions } from '../lib/tools.js'
-import { readSettings, writeSettings, DEFAULT_RESEARCH } from '../lib/settings.js'
+import test from 'node:test'
 
-async function tempLibrary(t) {
-  const base = join(process.cwd(), '.tmp')
-  await mkdir(base, { recursive: true })
-  const root = await mkdtemp(join(base, 'gate-test-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
-  const library = new ExpertLibrary(root)
-  await library.ensureRoot()
-  return library
-}
+import {
+  GATED_TOOLS,
+  SERIAL_BLOCKED,
+  noteResearchRead,
+  noteRuleVersion,
+  researchGuard,
+  resetResearchGate,
+} from '../lib/research-gate.js'
 
-function tools(library, hooks = {}) {
-  const list = createToolDefinitions(library, hooks)
-  return (name) => list.find((tool) => tool.name === name)
-}
-
-async function makeExpert(library) {
-  await tools(library)('expert_create').execute({ id: 'demo', title: '演示', description: '演示用' }, {})
-  await tools(library)('expert_plan').execute({ expert: 'demo', goal: '查清楚', steps: ['第一件事', '第二件事'] }, {})
-}
-
-test('一条条查：expert_dispatch 不建会话，直接拒绝并指向 expert_next', async (t) => {
-  const library = await tempLibrary(t)
-  await makeExpert(library)
-  await writeSettings(library.root, { research: 'serial' })
-  let called = 0
-  const tool = tools(library, { runTasks: async () => { called += 1; return [] } })('expert_dispatch')
-  const result = await tool.execute({ expert: 'demo' }, {})
-  assert.equal(called, 0, '串行档不许派发')
-  assert.match(result.text, /没有派发/)
-  assert.match(result.text, /expert_next/)
+const call = (name, sessionId) => ({
+  name,
+  arguments: {},
+  ...(sessionId === undefined ? {} : { agent: { session: { id: sessionId } } }),
 })
 
-test('一条条查：expert_workspace 拒绝开新会话', async (t) => {
-  const library = await tempLibrary(t)
-  await makeExpert(library)
-  await writeSettings(library.root, { research: 'serial' })
-  let opened = 0
-  const tool = tools(library, { openWorkspace: async () => { opened += 1; return { sessionId: 'x' } } })('expert_workspace')
-  const result = await tool.execute({ expert: 'demo' }, {})
-  assert.equal(opened, 0)
-  assert.match(result.text, /没有开工作区/)
+const parallel = researchGuard({ researchMode: () => 'parallel' })
+const serial = researchGuard({ researchMode: () => 'serial' })
+
+test.beforeEach(() => resetResearchGate())
+
+test('四个派发入口都在拦，别的工具不碰', () => {
+  assert.deepEqual([...GATED_TOOLS].sort(), ['expert_dispatch', 'expert_workspace', 'subagent', 'workflow'])
+  assert.deepEqual([...SERIAL_BLOCKED].sort(), [...GATED_TOOLS].sort())
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  for (const name of ['lookup_expert_knowledge', 'ops_bash', 'expert_ingest', 'expert_rule_read']) {
+    assert.equal(parallel(call(name, 's1')), undefined, `${name} 不该被拦`)
+  }
 })
 
-test('并行档：expert_dispatch 正常派发', async (t) => {
-  const library = await tempLibrary(t)
-  await makeExpert(library)
-  await writeSettings(library.root, { research: 'parallel' })
-  const seen = []
-  const tool = tools(library, {
-    runTasks: async (tasks) => tasks.map((task) => ({ step: task.step, text: '做完了，结论：够用', error: null, ms: 10, sessionId: 'session-expert-task-1' })),
-  })('expert_dispatch')
-  const result = await tool.execute({ expert: 'demo' }, {})
-  seen.push(result.text)
-  assert.match(result.text, /已真派发|完成/)
+test('串行：即使读过规则也拒，理由说明是设置所致、可改成并行', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  for (const name of ['subagent', 'workflow', 'expert_dispatch', 'expert_workspace']) {
+    const denial = serial(call(name, 's1'))
+    assert.ok(denial, `${name} 串行下应当拒绝`)
+    assert.match(denial.reason, /设置/)
+    assert.match(denial.reason, /串行/)
+    assert.match(denial.reason, /改成并行/)
+    assert.doesNotMatch(denial.reason, /不许开子智能体/)
+  }
 })
 
-test('工作区档暂停：设置里写 workspace 会被拒绝，读到也退回串行', async (t) => {
-  const library = await tempLibrary(t)
-  await assert.rejects(() => writeSettings(library.root, { research: 'workspace' }), /暂停使用/)
-  const settings = await readSettings(library.root)
-  assert.equal(settings.research, DEFAULT_RESEARCH)
-  await writeFile(join(library.root, 'settings.json'), JSON.stringify({ research: 'workspace' }), 'utf8')
-  const after = await readSettings(library.root)
-  assert.equal(after.research, DEFAULT_RESEARCH)
+test('串行：读没读规则都一样拒（不需要先读再去派）', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  assert.ok(serial(call('subagent', 's1')))
+  assert.ok(serial(call('subagent', 's2')))
 })
 
-test('工作区会话 id 记进 manifest，再次读取仍在（供以后复用）', async (t) => {
-  const library = await tempLibrary(t)
-  await makeExpert(library)
-  await library.setWorkspaceSession('demo', 'session-expert-demo-1794')
-  const expert = await library.readExpert('demo')
-  assert.equal(expert.workspaceSessionId, 'session-expert-demo-1794')
-  const raw = JSON.parse(await readFile(join(library.root, 'demo', 'manifest.json'), 'utf8'))
-  assert.equal(raw.workspaceSessionId, 'session-expert-demo-1794')
-  // 再写一次计划，不能被 renderManifest 抹掉
-  await tools(library)('expert_plan').execute({ expert: 'demo', goal: '改个目标' }, {})
-  const raw2 = JSON.parse(await readFile(join(library.root, 'demo', 'manifest.json'), 'utf8'))
-  assert.equal(raw2.workspaceSessionId, 'session-expert-demo-1794')
+test('并行：没读过规则，派分身被拒，理由只指向 expert_rule_read（不写死不许派）', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  const denial = parallel(call('subagent', 's1'))
+  assert.ok(denial, '应当拒绝')
+  assert.match(denial.reason, /expert_rule_read/)
+  assert.match(denial.reason, /expert_ingest/)
+  assert.doesNotMatch(denial.reason, /不许开子智能体/)
 })
 
-test('暂停期间：settings 里写着 workspace 也照样被拦（并退回串行）', async (t) => {
-  const library = await tempLibrary(t)
-  await makeExpert(library)
-  await writeFile(join(library.root, 'settings.json'), JSON.stringify({ research: 'workspace' }), 'utf8')
-  let opened = 0
-  const tool = tools(library, { openWorkspace: async () => { opened += 1; return { sessionId: 'x' } } })('expert_workspace')
-  const result = await tool.execute({ expert: 'demo' }, {})
-  assert.equal(opened, 0)
-  assert.match(result.text, /没有开工作区/)
+test('并行：读过且版本一致，放行', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  assert.equal(parallel(call('subagent', 's1')), undefined)
+})
+
+test('并行：读的是旧版，仍拒绝', () => {
+  noteRuleVersion('kb-admission@bbbbbbbb')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  assert.ok(parallel(call('workflow', 's1')))
+})
+
+test('并行：别的会话读过，本会话没读，照样拒绝', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  assert.ok(parallel(call('expert_dispatch', 's2')))
+})
+
+test('并行：读标准时不带版本，按当前版本记，放行', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1')
+  assert.equal(parallel(call('expert_workspace', 's1')), undefined)
+})
+
+test('并行：取不到会话标识，按拒绝处理（宁可拦错）', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  assert.ok(parallel(call('subagent')))
+})
+
+test('设置没传：默认按串行处理', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  const guard = researchGuard()
+  assert.match(guard(call('subagent', 's1')).reason, /串行/)
 })
