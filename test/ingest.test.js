@@ -52,6 +52,19 @@ async function seedMaterial(root, name = '新调研', body = '# 提示词新发�
   return dir
 }
 
+test('两次入库都不指定主题时复用同一个「未归类」', async () => {
+  const { root, library } = await seedExpert()
+  const gate = await gateOf(library)
+  const one = await seedMaterial(root, '第一份')
+  await ingestSource(library, { expert: 'demo', source: one, gate })
+  const two = await seedMaterial(root, '第二份')
+  await ingestSource(library, { expert: 'demo', source: two, gate })
+  const m = JSON.parse(await readFile(join(root, 'demo', 'manifest.json'), 'utf8'))
+  const unfiled = m.topics.filter((t) => t.id === 'unfiled' || t.title === '未归类')
+  assert.equal(unfiled.length, 1)
+  assert.equal(unfiled[0].files.length, 2)
+})
+
 test('inferMeta 取首行标题与首段首句', () => {
   const meta = inferMeta('# 提示词新发现\n\n负面词要放在最后。第二句不取。\n', '兜底名')
   assert.equal(meta.title, '提示词新发现')
