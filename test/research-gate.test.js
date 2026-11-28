@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
+import { resolve } from 'node:path'
 import test from 'node:test'
 
 import {
@@ -92,4 +94,74 @@ test('设置没传：默认按串行处理', () => {
   noteResearchRead('s1', 'kb-admission@aaaaaaaa')
   const guard = researchGuard()
   assert.match(guard(call('subagent', 's1')).reason, /串行/)
+})
+
+// —— 写文件闸门：模型自己调写文件工具、.md、项目 .tmp、内容像资料，四条同时满足才拒 ——
+
+const longDoc = (extra = '') =>
+  [
+    '# 某份资料的标题',
+    '',
+    '这份资料说明一个可复用的结论，适用对象和维护者是同一个人。什么时候用：要查这件事的时候。',
+    '',
+    '## 适用范围与关键结论',
+    '',
+    '- 结论一。',
+    '',
+    '## 方法或查阅表',
+    '',
+    '正文填充。'.repeat(400),
+    extra,
+    '',
+    '## 已知限制',
+    '',
+    '只覆盖样例。',
+    '',
+    '## 参考文献',
+    '',
+    '- 08-专业技术/expert-library/references/kb-content-admission-standard.md:9 — 标准',
+  ].join('\n')
+
+const writeCall = (name, target, body, key = 'content') => ({
+  name,
+  arguments: { [key === 'patch' ? 'patch' : 'file_path']: target, [key]: body },
+  agent: { session: { id: 's1' } },
+})
+
+const guard = researchGuard({ researchMode: () => 'parallel' })
+
+test('写文件闸门：项目 .tmp 里写长资料被拒，理由指向 expert_ingest', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  const target = resolve('.tmp', '某调研.md')
+  const denial = guard(writeCall('write', target, longDoc()))
+  assert.ok(denial, '长资料写进项目 .tmp 应当被拦')
+  assert.match(denial.reason, /expert_ingest/)
+  assert.match(denial.reason, /research_note/)
+})
+
+test('写文件闸门：短草稿、.txt、项目正文目录、系统临时目录都放行', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  assert.equal(guard(writeCall('write', resolve('.tmp', 'scratch.md'), longDoc().slice(0, 300))), undefined)
+  assert.equal(guard(writeCall('write', resolve('.tmp', 'scratch.txt'), longDoc())), undefined)
+  assert.equal(guard(writeCall('write', resolve('docs', '某资料.md'), longDoc())), undefined)
+  const sys = `${tmpdir()}\\.tmp\\sample.md`
+  assert.equal(guard(writeCall('write', sys, longDoc())), undefined)
+})
+
+test('写文件闸门：edit 与 apply_patch 也按同一口径拦', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  const target = resolve('.tmp', '改一份.md')
+  assert.ok(guard(writeCall('edit', target, longDoc(), 'new_string')), 'edit 长正文应被拦')
+  const patch = `*** Begin Patch\n*** Add File: ${target}\n+${longDoc()}\n*** End Patch\n`
+  assert.ok(guard({ name: 'apply_patch', arguments: { patch }, agent: { session: { id: 's1' } } }), 'apply_patch 应被拦')
+})
+
+test('写文件闸门：带参考文献但没有两个模板节，不算资料，放行', () => {
+  noteRuleVersion('kb-admission@aaaaaaaa')
+  noteResearchRead('s1', 'kb-admission@aaaaaaaa')
+  const body = longDoc().replace(/## 适用范围与关键结论[\s\S]*?## 方法或查阅表/, '## 随便一节')
+  assert.equal(guard(writeCall('write', resolve('.tmp', 'x.md'), body)), undefined)
 })
