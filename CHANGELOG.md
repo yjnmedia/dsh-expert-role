@@ -1,3 +1,14 @@
+## 2.3.70（2026-11-28）
+
+堵三个「入库之后」的口子——此前闸门只在 `expert_ingest` 那一刻生效，绕过入口或入库后再改就没人管：
+
+- `lib/rule-gate.js` 增两条模板判定：节标题本身是日期/「…之后：」的日志（`DATED_HEADING`），以及「## 参考文献」之后又出现的二级节（`sectionsAfterReferences`）。此前一份资料入库时 63 行、之后被追加到 260 行、在参考文献后面塞了六个日期节，机器仍报通过。
+- 目录入库改成逐份校验：`lib/ingest.js` 把目录里每一份 `.md` 都过一遍 `checkGate`，任何一份不过就整目录不搬，报错里带前三条原因。此前只校验 `firstReadableFile()` 选中的那一份，其余跟着 `rename` 一起进库。
+- 新增 `lib/integrity.js`：入库时把每份文件的 sha256 记到库根 `.trace/integrity.json`；`scanIntegrity()` 全库逐份比对，区分「绕过入口写进来的（untracked）」「入库后被改过（changed）」「已登记但内容已不合模板（invalid）」。首次启用时把现有文件记成基线，不报警。
+- `lib/index.js` 启动后扫一遍全库，有问题就 `warn` 一次（含三个计数）；新增 `GET /expert-role/api/integrity`（`?refresh=1` 强制重扫）返回明细。`.trace/integrity.json` 不影响资料目录结构与三表登记。
+- `scripts/host-smoke.mjs` 路由数 25 → 26；新增 `test/integrity.test.js` 6 条（日期节标题与参考文献后的节被拦、目录整批校验、目录全合格才搬、改动/新文件被标记、老库首次启用记基线不报警、摘要函数稳定）。
+- 第一次全库扫描（本机专家库根）：182 份资料，标记 3 份——一份被追加六个日期节，两份在参考文献后还有节。三份已按「参考文献必须在最后」重排并重新过闸入库，复扫 0 标记；全库 `template-check` 203/203、`gate-refs-check` 217 份 0 问题、`verify-structure` 0 bad、`run-refs` 0 问题。
+
 ## 2.3.69（2026-11-27）
 
 - 修 `lib/ingest.js`：入库时把 `summary` 写进 `manifest.summaries`。此前只写 `titles`、`topics.files` 与 `reviews`，三表缺 `summaries` 一表，与入库标准第 8 条「文件 + `references/index.md` + manifest 的 `titles`/`summaries`」不一致；单元验收里「合格资料入库后三表齐全」原先就是红的。
