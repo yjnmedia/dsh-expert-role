@@ -77,6 +77,14 @@
 
 ## 安装
 
+**一、从市场装。** 在 DSH 的插件市场里添加索引：
+
+```
+https://raw.githubusercontent.com/yjnmedia/dsh-expert-role/main/market-index.json
+```
+
+**二、手动装。**
+
 ```bash
 git clone https://github.com/yjnmedia/dsh-expert-role.git
 cd dsh-expert-role
