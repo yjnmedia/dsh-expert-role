@@ -104,7 +104,7 @@ test('低于 80 且未确认：给候选标题与路径，但不给正文，要�
   assert.match(gated.text, /档位：<80（48\/100）/)
   assert.match(gated.text, /候选 1 条（只给标题与路径，正文没给模型）/)
   assert.match(gated.text, /^    读 /m, '要给出可读路径，让用户能自己判断')
-  assert.match(gated.text, /这一轮就要把/)
+  assert.match(gated.text, /这一轮必须把/)
 })
 
 test('用户原话里的「去查」才解锁低分候选', async (t) => {

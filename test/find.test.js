@@ -219,7 +219,7 @@ test('expert_find 低分（<60）未授权时不返回候选，授权后放行',
   assert.match(blocked.text, /档位：<80（7\/100）/)
   assert.match(blocked.text, /候选 1 条（只给标题与路径，正文没给模型）/)
   assert.match(blocked.text, /读 .*references\/low\.md/)
-  assert.match(blocked.text, /这一轮就要把/)
+  assert.match(blocked.text, /这一轮必须把/)
   noteUserText('', '去查')
   const passed = await tools.expert_find.execute({ query: '低分资料' }, {})
   assert.ok(passed.count >= 1, '授权后放行')
