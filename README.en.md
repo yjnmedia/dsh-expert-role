@@ -20,6 +20,15 @@ The model's built-in knowledge does not cover new domains (AI image generation, 
 
 The plugin does three things only: **turn material into a loadable skill**, **keep the research process in the same folder**, **log every read**.
 
+## What's new in 2.4
+
+This release turns "how the model uses the library" from a matter of judgement into three checkpoints: a score line for lookups, gates before research and ingest, and a classifier at ingest time. Full notes: [release notes](docs/RELEASE-2.4.0.md) · [CHANGELOG](CHANGELOG.md).
+
+- **Below 80, ask first.** A lookup scoring ≥80 may be used directly. Below 80 the tool returns only candidate titles and paths (no body text) and the turn must ask you whether to continue; if it forgets, the plugin appends the question at the end of that turn. Reply "continue / ok / go ahead" to unlock, "no" to stop.
+- **Long documents are searchable past the first page.** Each document is chunked at 600 characters with 150-character overlap, every chunk carries the title, and the best chunk score wins. Ten fixed test queries: six improved, none regressed.
+- **Gates before ingest and research.** References must be locatable, the first paragraph must say when to use the document, project traces (checklists, progress tables, log timestamps) are rejected, and long documents are checked in full. `expert_ingest` no longer needs an expert: the plugin classifies the content first, and an explicit override must state a reason. Subagent dispatches are blocked in serial research mode; writing a "library-like" `.md` into a project `.tmp` is blocked too.
+- **Next up:** [ROADMAP](ROADMAP.md) starts with deriving `p_ans` (the probability that an answer is correct) instead of reusing the retrieval score, with fixed acceptance thresholds; no percentage is shown until it passes.
+
 ## Install
 
 ```bash
