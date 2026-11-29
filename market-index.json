@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Expert Library",
+    "zh": "专家库"
+  },
+  "description": {
+    "en": "Turns expert materials into an on-demand knowledge base: every document is registered in three tables, admitted through a gate, retrieved by chunk, and cited back to the file. Ships with a panel for browsing, research mode and a thinking-translation switch.",
+    "zh": "把领域资料做成按需加载的专家库：每份资料要过入库闸门、登记三表、按块检索并回溯到文件；附带面板浏览、调研模式与思考翻译开关。"
+  },
+  "metadata": {
+    "categories": {
+      "knowledge": {
+        "title": {
+          "en": "Knowledge bases",
+          "zh": "知识库"
+        }
+      }
+    },
+    "labels": {
+      "retrieval": {
+        "title": {
+          "en": "Retrieval",
+          "zh": "资料检索"
+        }
+      },
+      "admission-gate": {
+        "title": {
+          "en": "Admission gate",
+          "zh": "入库闸门"
+        }
+      },
+      "translation": {
+        "title": {
+          "en": "Thinking translation",
+          "zh": "思考翻译"
+        }
+      }
+    },
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-expert-role",
+      "title": {
+        "en": "Expert Library",
+        "zh": "专家库"
+      },
+      "description": {
+        "en": "Ask a question, get the passage that answers it: materials are registered, gated and chunk-retrieved, with the source file cited every time.",
+        "zh": "问一句话就找到能回答它的那段资料：资料统一登记、入库前过闸门、按块检索，答案回溯到具体文件。"
+      },
+      "author": "yjnmedia",
+      "homepage": "https://github.com/yjnmedia/dsh-expert-role#readme",
+      "repository": {
+        "type": "git",
+        "url": "https://github.com/yjnmedia/dsh-expert-role"
+      },
+      "metadata": {
+        "category": "knowledge",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "expert",
+          "knowledge-base",
+          "retrieval",
+          "research"
+        ],
+        "labels": [
+          "retrieval",
+          "admission-gate",
+          "translation"
+        ],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "2.4.2",
+          "publishTimestamp": 1795961048,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yjnmedia/dsh-expert-role.git",
+            "commit": "4c268adab507daed143663fecec146dc675a7ed9"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ]
+    }
+  ]
+}
