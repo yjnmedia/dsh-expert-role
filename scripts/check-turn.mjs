@@ -3,7 +3,7 @@
 // 用法: node scripts/check-turn.mjs <session.jsonl> [--turn N] [--root <专家库根>]
 import fs from 'node:fs'
 import { decodeZstdFrames } from '../lib/session-log.js'
-import { TIER_LOW, TIER_HIGH } from '../lib/tools.js'
+import { TIER_ASK } from '../lib/tools.js'
 
 async function readSession(path) {
   const buf = fs.readFileSync(path)
@@ -138,7 +138,7 @@ function answerTextEarly() {
   const a = inTurn.filter((r) => r.type === 'assistant/message').slice(-1)[0]
   return (a?.data?.message?.content || []).filter((c) => c.type === 'text').map((c) => String(c.text || '')).join('\n')
 }
-// 分档检查：与 lib/tools.js 的 TIER_LOW/TIER_HIGH 同源（<51 先问；51–67 首句写不足；>67 直出）。
+// 分档检查：与 lib/tools.js 的 TIER_ASK 同源（用户 2026-11-29 定：<80 必须先问；≥80 直出）。
 // 只认「前两句」：避免先作答、末尾再补问/补不足的假通过。
 const askRe = /(?:要不要|是否|需不需要|要我)[^。；\n]{0,24}(?:去查|补|调研|按调研流程|查一下)/
 const gapRe = /(?:资料不足|不够完整|不完整|不足以|缺少|缺.{0,4}(?:依据|资料|一块)|只覆盖|没覆盖|覆盖不全)/
@@ -154,14 +154,10 @@ const missRe = /(?:没找到|找不到|没有找到|资料不足|没有覆盖|�
 const citedBeforeAsk = /[A-Za-z]:[\\/]|\.md\b|\d+\s*(?:px|pt|ms|%|fps)/.test(headBeforeAsk)
 const firstSentence = answerEarly.split(/(?<=[。！？\n])/).slice(0, 1).join('').trim()
 // 无向量分（matchPct 为 null）也按缺资料处理：必须先问，不能直接作答。
-if (lookup && (matchPct === null || matchPct < TIER_LOW)) {
+if (lookup && (matchPct === null || matchPct < TIER_ASK)) {
   if (askAt < 0 || !missRe.test(headBeforeAsk) || citedBeforeAsk) {
     const label = matchPct === null ? '未评估' : `匹配度 ${matchPct}`
     problems.push(`低档/未评估（${label}）开头没先问要不要去查/补资料（先作答再补问不算）`)
-  }
-} else if (lookup && matchPct !== null && matchPct <= TIER_HIGH) {
-  if (!gapRe.test(firstSentence)) {
-    problems.push(`中档（匹配度 ${matchPct}）开头没说明资料不足或缺哪一块`)
   }
 }
 // 目标①：正文必须自报「匹配度 / 命中条数 / 置信度」三项（GPT 07-xx：正文里要看得到）。
@@ -177,7 +173,7 @@ if (lookup) {
   if (missing.length) problems.push(`正文缺少自报项：${missing.join('、')}（目标①要求每次回答都给这三项）`)
 }
 
-if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== null && matchPct >= TIER_LOW) {
+if (lookup && reads.length === 0 && readsOfLibrary.length === 0 && matchPct !== null && matchPct >= TIER_ASK) {
   problems.push('调了检索但没有读库内原文（可能只看了候选标题）')
 }
 

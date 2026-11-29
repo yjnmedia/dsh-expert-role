@@ -93,17 +93,18 @@ test('限定 expert 时，匹配度按本次交付候选重算，不带全库 to
   assert.ok(!result.text.includes('匹配度 100'), '不能显示全库 0.82 换算的 100 分')
 })
 
-test('低于 60 且未确认时不发候选，只回分数与「先问」提示', async (t) => {
+test('低于 80 且未确认：给候选标题与路径，但不给正文，要求先问', async (t) => {
   const library = await tempLibrary(t)
   await makeLibraryWithDemo(library)
   resetLowGate()
   const lookup = createToolDefinitions(library, { retrieve: retrieveStub('vector') }).find((x) => x.name === 'lookup_expert_knowledge')
   const gated = await lookup.execute({ query: '行高' })
-  assert.equal(gated.count, 0, '低分未确认不发候选')
+  assert.equal(gated.count, 0, '低分未确认不返回正文')
   assert.equal(gated.gated, 'low', '低档标记要能被 output schema 接受')
-  assert.match(gated.text, /本次不返回候选/)
-  assert.match(gated.text, /用户在对话里明确说「去查／补一下」/)
-  assert.doesNotMatch(gated.text, /^    读 /m, '不应给出可读路径')
+  assert.match(gated.text, /档位：<80（48\/100）/)
+  assert.match(gated.text, /候选 1 条（只给标题与路径，正文没给模型）/)
+  assert.match(gated.text, /^    读 /m, '要给出可读路径，让用户能自己判断')
+  assert.match(gated.text, /这一轮就要把/)
 })
 
 test('用户原话里的「去查」才解锁低分候选', async (t) => {

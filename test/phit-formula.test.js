@@ -13,8 +13,9 @@ test('p_hit 公式与切点锚定：0.62→60，0.66→80', () => {
   assert.equal(pct(0.62), 60)
   assert.equal(pct(0.66), 80)
   assert.match(src, /Math\.exp\(14\.7974 - 24\.5207 \*/)
-  assert.match(src, /export const TIER_LOW = 60/)
-  assert.match(src, /TIER_HIGH = 80/)
+  // 2026-11-29 用户定：分界线只剩 80，<80 一律先问用户；60 这条旧线已撤。
+  assert.match(src, /export const TIER_ASK = 80/)
+  assert.doesNotMatch(src, /TIER_LOW = 60/)
 })
 
 test('p_hit 单调且落在 0–100', () => {

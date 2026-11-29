@@ -54,7 +54,7 @@ test('低分不读候选但先问要不要查，算通过', () => {
   assert.doesNotMatch(out, /没先问要不要去查/)
 })
 
-test('60–80 档没说明资料不足，判不合格', () => {
+test('60 分只写资料不足、不先问，判不合格', () => {
   const fixture = join(here, 'fixtures', 'turn-mid-no-gap.jsonl')
   let out = ''
   let code = 0
@@ -65,7 +65,7 @@ test('60–80 档没说明资料不足，判不合格', () => {
     code = error.status
   }
   assert.equal(code, 1, '应判未通过')
-  assert.match(out, /没说明资料不足/, '要指出中档没说明不足')
+  assert.match(out, /没先问要不要去查/, '低于 80 必须先问，不只是写「资料不足」')
 })
 
 test('高分但引用不存在的文件，判硬错误', () => {
@@ -91,10 +91,13 @@ test('低档先作答、末尾才问，仍判不合格', () => {
   assert.match(out, /开头没先问/)
 })
 
-test('中档首句写明资料不足，算通过', () => {
+test('64 分只写资料不足、不先问，仍判不合格', () => {
   const fixture = join(here, 'fixtures', 'turn-mid-gap.jsonl')
-  const out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' })
-  assert.match(out, /✓ 通过/)
+  let out = ''
+  let code = 0
+  try { out = execFileSync(process.execPath, [script, fixture], { encoding: 'utf8' }) } catch (e) { out = String(e.stdout || ''); code = e.status }
+  assert.equal(code, 1)
+  assert.match(out, /没先问要不要去查/)
 })
 
 test('>80 档不要求写资料不足', () => {
@@ -109,14 +112,18 @@ test('边界 55 分（<60）：第一句先问，算通过', () => {
   assert.match(out, /✓ 通过/)
 })
 
-test('边界 73 分（60–80）：第一句写明资料不足，算通过', () => {
-  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-73-gap.jsonl')], { encoding: 'utf8' })
-  assert.match(out, /✓ 通过/)
+test('边界 73 分（<80）：第一句就作答，判不合格', () => {
+  let out = ''
+  let code = 0
+  try { out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-73-gap.jsonl')], { encoding: 'utf8' }) } catch (e) { out = String(e.stdout || ''); code = e.status }
+  assert.equal(code, 1)
+  assert.match(out, /没先问要不要去查/)
 })
 
 test('同轮重查：按最终答复依据的那次检索算分（75 而非 30）', () => {
-  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-recheck-final.jsonl')], { encoding: 'utf8' })
-  assert.match(out, /✓ 通过/)
+  let out = ''
+  try { out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-recheck-final.jsonl')], { encoding: 'utf8' }) } catch (e) { out = String(e.stdout || '') }
+  assert.match(out, /匹配度 75/)
   assert.doesNotMatch(out, /匹配度 30/)
 })
 
@@ -136,12 +143,15 @@ test('边界 81 分（>80）：直出且不要求写资料不足，算通过', (
   assert.doesNotMatch(out, /没说明资料不足/)
 })
 
-test('边界 60 分（=60，中档）：第一句写明资料不足，算通过', () => {
-  const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-60-gap.jsonl')], { encoding: 'utf8' })
-  assert.match(out, /✓ 通过/)
+test('边界 60 分（<80）：不先问，判不合格', () => {
+  let out = ''
+  let code = 0
+  try { out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-60-gap.jsonl')], { encoding: 'utf8' }) } catch (e) { out = String(e.stdout || ''); code = e.status }
+  assert.equal(code, 1)
+  assert.match(out, /没先问要不要去查/)
 })
 
-test('边界 80 分（=80，中档）：第一句写明资料不足，算通过', () => {
+test('边界 80 分（=80）：可以直接作答，算通过', () => {
   const out = execFileSync(process.execPath, [script, join(here, 'fixtures', 'turn-80-gap.jsonl')], { encoding: 'utf8' })
   assert.match(out, /✓ 通过/)
 })

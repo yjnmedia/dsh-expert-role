@@ -17,8 +17,8 @@ const DATA = args.find((a) => !a.startsWith('--')) || 'E:/000Dev/TuoZiWorkbench/
 
 const A = -14.7974
 const B = 24.5207
-const TIER_LOW = 60
-const TIER_HIGH = 80
+// 2026-11-29 用户定：分界线只剩 80，<80 一律先问用户；60 那条旧线已撤。
+const TIER_ASK = 80
 const pctOf = (s) => Math.max(0, Math.min(100, Math.round((1 / (1 + Math.exp(-(A + B * s)))) * 100)))
 
 let failed = 0
@@ -33,8 +33,8 @@ else {
   if (a !== -A || b !== B) fail(`公式漂移：lib 用 a=${a} b=${b}，本脚本用 a=${A} b=${B}`)
   else console.log(`✓ 公式一致：p = 1/(1+exp(${a} + ${b}·s))`)
 }
-const tl = src.match(/export const TIER_LOW = (\d+)/)
-if (!tl || Number(tl[1]) !== TIER_LOW) fail('TIER_LOW 与脚本不一致')
+const tl = src.match(/export const TIER_ASK = (\d+)/)
+if (!tl || Number(tl[1]) !== TIER_ASK) fail('TIER_ASK 与脚本不一致')
 
 // 2) 复算指标
 const raw = JSON.parse(fs.readFileSync(DATA, 'utf8'))
@@ -89,15 +89,14 @@ for (const th of [0.62, 0.66]) {
 }
 
 // 3) 分档计数（与工具层同一口径）
-const tiers = { low: 0, mid: 0, high: 0 }
+const tiers = { low: 0, high: 0 }
 for (const x of v) {
   const p = pctOf(x.s)
-  if (p < TIER_LOW) tiers.low += 1
-  else if (p < TIER_HIGH) tiers.mid += 1
+  if (p < TIER_ASK) tiers.low += 1
   else tiers.high += 1
 }
-console.log(`  分档：<${TIER_LOW} ${tiers.low}｜${TIER_LOW}–${TIER_HIGH} ${tiers.mid}｜>=${TIER_HIGH} ${tiers.high}`)
-const lowLeak = v.filter((x) => pctOf(x.s) < TIER_LOW && x.y === 1).length
+console.log(`  分档：<${TIER_ASK}（先问）${tiers.low}｜>=${TIER_ASK}（直出）${tiers.high}`)
+const lowLeak = v.filter((x) => pctOf(x.s) < TIER_ASK && x.y === 1).length
 if (lowLeak > 0) console.log(`  注意：低档里有 ${lowLeak} 条正例会被拦下（先问后答，不是错）`)
 
 console.log(failed ? 'FAILED' : 'OK')

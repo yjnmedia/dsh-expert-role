@@ -43,11 +43,11 @@ test('文案不出现「可信」「正确」这类结论词', () => {
   assert.ok(note.includes('测试'), '必须标明是测试值')
 })
 
-test('三档：<60 要先问用户、60–80 要说明不足、>80 可直出', () => {
-  assert.match(tierNote(vector(0.507)), /^档位：<60（9\/100）/)
-  assert.match(tierNote(vector(0.507)), /再问用户要不要按调研流程去查/)
-  assert.match(tierNote(vector(0.653)), /^档位：60–80（77\/100）/)
-  assert.match(tierNote(vector(0.653)), /资料不足，缺/)
-  assert.match(tierNote(vector(0.847)), /^档位：>80（100\/100）/)
+test('两档：<80 一律先问用户、≥80 可直出（60 这条旧线已撤）', () => {
+  assert.match(tierNote(vector(0.507)), /^档位：<80（9\/100）/)
+  assert.match(tierNote(vector(0.507)), /必须先问用户同不同意/)
+  assert.match(tierNote(vector(0.653)), /^档位：<80（77\/100）/)
+  assert.match(tierNote(vector(0.653)), /必须先问用户同不同意/)
+  assert.match(tierNote(vector(0.847)), /^档位：≥80（100\/100）/)
   assert.doesNotMatch(tierNote(vector(0.847)), /未核验|可信度/)
 })
