@@ -75,6 +75,18 @@
       },
       "versions": [
         {
+          "version": "3.0.0",
+          "publishTimestamp": 1797713666,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yjnmedia/dsh-expert-role.git",
+            "commit": "c6d971f493ff0eb7578d806dedcb102d61a8bce8"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        },
+        {
           "version": "2.4.2",
           "publishTimestamp": 1795961048,
           "source": {
