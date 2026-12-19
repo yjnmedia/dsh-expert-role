@@ -1,4 +1,4 @@
-# Expert Role (dsh-expert-role)
+# Expert Library (dsh-expert-role)
 
 **English** · [中文](README.md)
 
@@ -6,22 +6,26 @@
 [![version](https://img.shields.io/github/package-json/v/yjnmedia/dsh-expert-role)](package.json)
 [![dsh](https://img.shields.io/badge/DSH-%E2%89%A50.2-4B5563)](https://github.com/deepseek-ai/deepseek-harness)
 
-[中文](README.md) · **English**
+**Help DSH find code your team has already written, solutions that worked, and mistakes to avoid — without a lookup reminder on every turn.**
 
-**Domain knowledge as an on-demand expert library: one folder per expert, loaded only when needed, every read logged.**
-
-The model's built-in knowledge does not cover new domains (AI image generation, short drama, your internal tool), while the material sits scattered across dozens of folders. This plugin turns "material for one domain plus the research that produced it" into an **expert**, registered as a skill. The model usually sees only one summary line, and reads the body plus reference files only when the work actually needs it. What was read and when is written to the activity log.
+Organize local references into skills that load on demand. Ask “Have we built resumable downloads before?” and the agent can check registered source paths and documents, verify their limits, and then decide whether more research is needed. The panel shows what was read. Also known as Expert Role or Private Think Tank.
 
 > [!IMPORTANT]
 > **3.0.0 changes when the library intervenes.** No per-turn lookup reminders or low-score read blocks. Keep your current version if you rely on proactive prompts and enforced research checks. Ingest checks remain. The optional experience review queue is separate from the library. [Release notes (Chinese)](docs/RELEASE-3.0.0.md)
 
+## Working with 3.0
+
+- **Reuse existing work.** Ask for the source location and what needs adapting. The library records paths, not copies of your projects. The files must be accessible on this machine.
+- **Keep working after a weak match.** The plugin no longer blocks file reads or research dispatch because of a lookup. At 80 or below, the tool still suggests asking before reading candidates. The score measures relevance, not answer accuracy.
+- **Review lessons separately (optional).** Submit a user-accepted solution or a confirmed failure. Reviewers can request revisions. Approval allows export, not publication: the exported copy still goes through normal library checks. Conversations are not automatically turned into lessons, and pending items stay out of search.
+
 ## Quick start
 
 1. Install the plugin and restart DSH. A new "Expert Library" entry appears in the left menu.
-2. In a conversation say: *"create an AI image expert and file the material under `D:\research\image` into it"*. The model creates the skeleton, moves the material in, and registers the skill.
+2. Ask: *“Create an image generation expert. List suitable documents and wait for my confirmation before moving anything.”*
 3. Ask your question. Whether the model loads that expert depends on the calling mode — by default it only consults when you name it.
 
-The plugin does three things only: **turn material into a loadable skill**, **keep the research process in the same folder**, **log every read**.
+Existing libraries need no migration. Only the optional review queue needs a local `.experience-candidates.local.json` in the installed plugin root. Set `library` to your library's absolute path and `candidateRoot` to a separate directory. Neither may contain the other. See the [configuration example](docs/RELEASE-3.0.0.md#升级与配置).
 
 ## Historical notes for 2.4 (not the behavior of 3.0)
 
