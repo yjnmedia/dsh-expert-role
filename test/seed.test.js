@@ -17,7 +17,7 @@ async function makeBundle(root, ids) {
 
 test('自带专家首次启动复制进库，第二次不再动用户文件', async () => {
   const base = await mkdtemp(join(tmpdir(), 'seed-expert-'))
-  const bundledRoot = join(base, 'bundled')
+  const bundledRoot = base
   const root = join(base, 'lib')
   await makeBundle(bundledRoot, ['guide', 'dsh-plugin'])
   const library = new ExpertLibrary(root)

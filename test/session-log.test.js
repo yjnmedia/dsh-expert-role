@@ -59,7 +59,7 @@ test('一轮结束才落一条，且只收这 8 个会话', async () => {
   })
   handlers['session/event']({ header: { id: 'session-other' } }, {
     type: 'tool/call',
-    data: { name: 'write', arguments: JSON.stringify({ file_path: join(tmpdir(), 'outside-note.md') }) },
+    data: { name: 'write', arguments: JSON.stringify({ file_path: 'D:/work/notes/outside-note.md' }) },
   })
   handlers['agent/turn-stopping']({ agent: { id: 'session-other' } })
   handlers['agent/turn-stopping']({ agent: { id: 'session-expert-cat-02' } })

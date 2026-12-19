@@ -70,7 +70,19 @@ const ctx = {
 mod.apply(ctx, {})
 
 assert.equal(seen.providers.length, 1, '应注册一个 skills provider')
-assert.equal(seen.tools.length, 19, '应注册 19 个工具（含 research_plan / research_note / research_next）')
+// 公开快照 139162c 的 lib/tools.js 独立盘出 19 个旧工具；本批只批准新增经验候选工具。
+// 逐名固定，不以产品当前定义反推期望，也不放宽为只查数量。
+const OLD_TOOLS = [
+  'expert_list', 'expert_create', 'expert_plan', 'expert_mode', 'expert_next',
+  'expert_record', 'expert_workspace', 'expert_dispatch', 'expert_find',
+  'lookup_expert_knowledge', 'expert_rule_read', 'research_plan', 'research_note',
+  'research_next', 'expert_ingest', 'expert_status', 'expert_source',
+  'expert_pending', 'expert_check_answer',
+]
+const EXPECTED_TOOLS = [...OLD_TOOLS, 'expert_experience_candidate']
+assert.equal(OLD_TOOLS.length, 19, '旧版公开快照应有 19 个工具')
+assert.equal(EXPECTED_TOOLS.length, 20, '旧版 19 个加唯一新增经验候选工具应为 20 个')
+assert.equal(seen.tools.length, EXPECTED_TOOLS.length, '应注册 20 个工具（公开快照 19 个旧工具 + expert_experience_candidate）')
 assert.equal(seen.routes.length, 27, '应注册 27 条路由（含检索、资料目录三条、建会话、会话动态、模型下载、调研、库外产出、求方案、草稿审查、思考翻译、入库标准、全库完整性、调研进度）')
 assert.equal(seen.prompts.length, 2, '应注册 2 条静态系统提示词（查库规则 + 入库规则）')
 for (const prompt of seen.prompts) {
@@ -87,6 +99,11 @@ assert.ok(ingestRule.text.includes('expert_rule_read'), '入库规则应点名�
 const names = seen.tools.map((tool) => tool.name)
 assert.ok(names.includes('lookup_expert_knowledge'), '应注册 lookup_expert_knowledge')
 assert.equal(new Set(names).size, names.length, '工具名不能重复')
+assert.deepEqual(
+  [...names].sort(),
+  [...EXPECTED_TOOLS].sort(),
+  '实际注册的工具集合必须恰好等于公开快照 19 个旧工具加 expert_experience_candidate',
+)
 
 // 模拟 DSH 的 provider 校验：name 必须存在且是 kebab-case
 const control = { invalidate() {}, signal: new AbortController().signal }

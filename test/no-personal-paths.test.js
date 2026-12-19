@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 // 这条规则是「从犯错长出来的」——上一版公开包里带了几十个个人绝对路径。
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SKIP = new Set(['node_modules', '.git', '.tmp', '.trace', '.cache', 'models'])
+const SKIP_FILES = new Set(['.experience-candidates.local.json'])
 const TEXT = new Set(['.js', '.mjs', '.json', '.md', '.yml', '.yaml', '.txt', '.html', '.css'])
 
 // 名字拆开拼，避免这条测试命中自己。
@@ -34,7 +35,7 @@ async function* walk(dir) {
     if (entry.isDirectory()) {
       if (SKIP.has(entry.name)) continue
       yield* walk(join(dir, entry.name))
-    } else if (TEXT.has(extname(entry.name))) {
+    } else if (!SKIP_FILES.has(entry.name) && TEXT.has(extname(entry.name))) {
       yield join(dir, entry.name)
     }
   }

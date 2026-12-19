@@ -244,6 +244,7 @@ const okSource = source('probe-ok.md', GOOD_DOC)
 const ok = await tool('expert_ingest').execute(
   {
     expert: 'guide',
+    override: '验收探针讲的是入库闸门本身，固定放 guide 便于维护者复现，不跟随插件判类',
     source: okSource,
     title: '验收探针资料：入库闸门怎么验',
     slug: 'acceptance-gate-probe',

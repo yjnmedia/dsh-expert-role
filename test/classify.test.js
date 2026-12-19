@@ -53,14 +53,20 @@ test('不传 expert：判得出就用插件的判断', () => {
   assert.equal(decided.overridden, false)
 })
 
-test('不传 expert：判不出来就拒绝，且不报出猜测的名字', () => {
+test('不传 expert：判不出来就交回用户，附最像的两位与新建建议，不自己建', () => {
   const verdict = judgeFrom(top([['ai-image', 0.5], ['ui-design', 0.49]]))
-  assert.throws(() => decideExpert({ verdict }), (error) => {
-    assert.match(error.message, /判断不了/)
-    assert.ok(!error.message.includes('ai-image'))
-    assert.ok(!error.message.includes('ui-design'))
-    return true
-  })
+  assert.throws(
+    () => decideExpert({ verdict, doc: { title: '公司官网的结构与技术栈', intro: '记录公司在建官网时选用的框架与分节。' } }),
+    (error) => {
+      assert.match(error.message, /判断不了/)
+      assert.match(error.message, /ai-image/)
+      assert.match(error.message, /ui-design/)
+      assert.match(error.message, /建议 id/)
+      assert.match(error.message, /等用户回/)
+      assert.ok(!error.message.includes('已新建'))
+      return true
+    },
+  )
 })
 
 test('显式指定、与插件判断一致：直接放行', () => {

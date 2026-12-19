@@ -4,7 +4,6 @@ import { mkdtemp, writeFile, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { noteUserText, resetLowGate } from '../lib/low-gate.js'
 import { ExpertLibrary, MISSING_GUIDE } from '../lib/library.js'
 import { createExpertProvider } from '../lib/provider.js'
 import { createToolDefinitions } from '../lib/tools.js'
@@ -41,12 +40,15 @@ async function setup() {
 test('expert_find 命中主题与索引行', async () => {
   const { tools } = await setup()
   const hitTopic = await tools.expert_find.execute({ query: '行高' }, {})
-  assert.equal(hitTopic.missing, false)
-  assert.ok(hitTopic.count >= 1)
+  // 没接向量检索时算不出相关度，按 <60 处理：只给候选、missing 为真（2026-12-08 裁决二）。
+  assert.equal(hitTopic.missing, true)
+  assert.ok(hitTopic.count >= 1 && hitTopic.count <= 3)
   assert.match(hitTopic.text, /排版与字号/)
+  assert.match(hitTopic.text, /未算出相关度/)
 
   const hitIndex = await tools.expert_find.execute({ query: '提示形态' }, {})
-  assert.equal(hitIndex.missing, false)
+  assert.equal(hitIndex.missing, true)
+  assert.ok(hitIndex.count >= 1 && hitIndex.count <= 3)
   assert.match(hitIndex.text, /提示形态调研/)
 })
 
@@ -64,7 +66,8 @@ test('expert_find 查不到时给出两个选项并要求先问用户', async ()
 test('expert_find 可以限定专家，空关键词直接判缺', async () => {
   const { tools } = await setup()
   const scoped = await tools.expert_find.execute({ query: '行高', expert: 'ui-design' }, {})
-  assert.equal(scoped.missing, false)
+  assert.equal(scoped.missing, true)
+  assert.ok(scoped.count >= 1 && scoped.count <= 3)
   const blank = await tools.expert_find.execute({ query: '  ' }, {})
   assert.equal(blank.missing, true)
 })
@@ -107,13 +110,12 @@ test('同一份资料从语义、主题、索引三条路进来只算一条候�
   const abs = join(root, 'ui-design', 'references', 'ergonomics')
   const hooks = {
     retrieve: async () => ({
-      top: [{ expert: 'ui-design', rel: 'references/ergonomics', title: '人体工学', summary: '', score: 0.6 }],
-      all: [{ expert: 'ui-design', rel: 'references/ergonomics', title: '人体工学', summary: '', score: 0.6 }],
-      mode: 'vector', top1: 0.6, top2: 0.4,
+      top: [{ expert: 'ui-design', rel: 'references/ergonomics', title: '人体工学', summary: '', score: 0.7 }],
+      all: [{ expert: 'ui-design', rel: 'references/ergonomics', title: '人体工学', summary: '', score: 0.7 }],
+      mode: 'vector', top1: 0.7, top2: 0.4,
     }),
   }
   const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
-  noteUserText('', '去查')
   const out = await tools.lookup_expert_knowledge.execute({ query: '输出排版' }, {})
   assert.equal(out.count, 1, '三条来源指向同一目录，只能算 1 条')
   assert.equal((out.text.match(/读 /g) ?? []).length, 1, '只应给出一条可读路径')
@@ -192,7 +194,7 @@ test('目录与已登记的独立子文件不合并', async () => {
   assert.equal(out.count, 2, '目录与独立子文件是两份，不合并')
 })
 
-test('expert_find 低分（<60）未授权时不返回候选，授权后放行', async () => {
+test('expert_find 低分只给候选，不给正文', async () => {
   const root = await mkdtemp(join(tmpdir(), 'expert-find-gate-'))
   const library = new ExpertLibrary(root)
   await library.ensureRoot()
@@ -211,16 +213,18 @@ test('expert_find 低分（<60）未授权时不返回候选，授权后放行',
     }),
   }
   const tools = Object.fromEntries(createToolDefinitions(library, hooks).map((t) => [t.name, t]))
-  resetLowGate()
   const blocked = await tools.expert_find.execute({ query: '低分资料' }, {})
-  assert.equal(blocked.count, 0, '低分未授权不返回正文')
+  assert.equal(blocked.count, 1, '<60 仍给候选，但不给正文')
+  assert.equal(blocked.missing, true, '<60 标缺失')
   assert.equal(blocked.gated, 'low')
-  // 2026-11-29 用户定：<80 要把候选标题与路径摆给用户看，让他决定要不要继续。
-  assert.match(blocked.text, /档位：<80（7\/100）/)
-  assert.match(blocked.text, /候选 1 条（只给标题与路径，正文没给模型）/)
+  // 2026-12-08 裁决二：<60 候选收到最多 3 条，每条标「相关度低，可能不对口」。
+  assert.match(blocked.text, /档位：≤80（未达直出线）/)
+  assert.match(blocked.text, /候选 1 条（只给标题与路径）/)
+  assert.match(blocked.text, /相关度低，可能不对口/)
   assert.match(blocked.text, /读 .*references\/low\.md/)
   assert.match(blocked.text, /这一轮必须把/)
-  noteUserText('', '去查')
-  const passed = await tools.expert_find.execute({ query: '低分资料' }, {})
-  assert.ok(passed.count >= 1, '授权后放行')
+  // 2026-12-08 收身：低分不再有「同意后放行」的旁路，第二次调用同样只给候选。
+  const again = await tools.expert_find.execute({ query: '低分资料' }, {})
+  assert.equal(again.count, 1, '低分再问一次仍然只给候选')
+  assert.equal(again.gated, 'low')
 })

@@ -12,6 +12,9 @@
 
 The model's built-in knowledge does not cover new domains (AI image generation, short drama, your internal tool), while the material sits scattered across dozens of folders. This plugin turns "material for one domain plus the research that produced it" into an **expert**, registered as a skill. The model usually sees only one summary line, and reads the body plus reference files only when the work actually needs it. What was read and when is written to the activity log.
 
+> [!IMPORTANT]
+> **3.0.0 changes when the library intervenes.** No per-turn lookup reminders or low-score read blocks. Keep your current version if you rely on proactive prompts and enforced research checks. Ingest checks remain. The optional experience review queue is separate from the library. [Release notes (Chinese)](docs/RELEASE-3.0.0.md)
+
 ## Quick start
 
 1. Install the plugin and restart DSH. A new "Expert Library" entry appears in the left menu.
@@ -20,7 +23,7 @@ The model's built-in knowledge does not cover new domains (AI image generation, 
 
 The plugin does three things only: **turn material into a loadable skill**, **keep the research process in the same folder**, **log every read**.
 
-## What's new in 2.4
+## Historical notes for 2.4 (not the behavior of 3.0)
 
 This release turns "how the model uses the library" from a matter of judgement into three checkpoints: a score line for lookups, gates before research and ingest, and a classifier at ingest time. Full notes: [release notes](docs/RELEASE-2.4.0.md) · [CHANGELOG](CHANGELOG.md).
 

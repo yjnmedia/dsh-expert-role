@@ -1,6 +1,6 @@
 {
   "name": "dsh-expert-role",
-  "version": "2.4.2",
+  "version": "3.0.0",
   "description": "专家库：按主题组织的领域资料 + 资料级检索 + 尽调工作流 + 调用可视化",
   "type": "module",
   "main": "lib/index.js",
@@ -27,7 +27,6 @@
     "acceptance:ingest": "node scripts/acceptance-ingest.mjs",
     "validate:phit": "node scripts/validate-phit.mjs benchmarks/phit-calib-20261125.json",
     "observe:phit": "node scripts/observe-phit.mjs",
-    "find:low-ask": "node scripts/find-low-ask.mjs",
     "export:library": "node scripts/export-library.mjs"
   },
   "dsh": {

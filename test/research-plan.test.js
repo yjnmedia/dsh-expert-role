@@ -127,3 +127,29 @@ test('入库对账：没登记调研时，与库里资料重合就要 increment'
   assert.equal(ok.ready, true)
   await rm(root, { recursive: true, force: true })
 })
+
+test('三个调研工具的返回值都落在各自声明的 output schema 里（宿主按 additionalProperties:false 校验）', async () => {
+  const { ExpertLibrary } = await import('../lib/library.js')
+  const { createToolDefinitions } = await import('../lib/tools.js')
+  const root = await makeRoot()
+  await writeFile(join(root, 'ai-x', 'references', 'note.md'), '# 甲方\n\n' + '内容。'.repeat(40) + '\n')
+  const library = new ExpertLibrary(root)
+  const tools = Object.fromEntries(createToolDefinitions(library).map((tool) => [tool.name, tool]))
+  const exec = { agent: { session: { id: 'schema-check' } } }
+
+  const plan = await tools.research_plan.execute(
+    { goal: '安卓 adb 安装被系统拦截怎么绕', questions: [{ text: '开关在哪' }, { text: '校验器在哪层' }] },
+    exec,
+  )
+  const note = await tools.research_note.execute(
+    { conclusion: '改 verifier 开关可绕', source: 'https://example.com/doc', effect: 'cover', covers: ['q1'] },
+    exec,
+  )
+  const next = await tools.research_next.execute({}, exec)
+
+  for (const [name, value] of [['research_plan', plan], ['research_note', note], ['research_next', next]]) {
+    const allowed = new Set(Object.keys(tools[name].output.schema.properties || {}))
+    const extra = Object.keys(value).filter((key) => !allowed.has(key))
+    assert.deepEqual(extra, [], `${name} 返回了 schema 没声明的字段：${extra.join(',')}`)
+  }
+})

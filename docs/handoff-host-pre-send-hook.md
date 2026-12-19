@@ -18,7 +18,7 @@
 
 ```js
 { action: 'allow' }                              // 放行
-{ action: 'block', reason: 'low-gate-unconfirmed' }   // 拦下，改为固定征询句
+{ action: 'block', reason: 'low-score-unreported' }   // 拦下，改为固定征询句
 { action: 'replace', text: '替换后的正文', reason }   // 就地改正文
 ```
 
@@ -37,6 +37,19 @@
 
 ## 判定信号来源（避免重复实现）
 
-- 低档状态：`lib/low-gate.js` 的 `allowLow(agentId)`；
+- 低档状态：插件侧已无低档授权表（2026-12-08 删掉 `lib/low-gate.js`），钩子只需按本轮是否报过分数判断；
 - 引用核对：`lib/check-answer.js`（已有「引用路径是否在本轮读取记录里」的检查）；
 - 思考混入：正文首句匹配 `^(I need to|Let me|The user is asking|用户是在问|我需要回答)`。
+
+## 社区回复（2026-11-30，Discussion #14550 评论区，非官方）
+
+来源：https://github.com/deepseek-ai/deepseek-harness/discussions/14550
+回复人 `itc-ou-shigou`（做过 IM 通道的发送前过滤），五条设计经验：
+
+1. **流式是最大约束**。桌面端是流式输出，「首个正文块之前」意味着要先缓冲；建议按会话 opt-in，只有挂了钩子的会话才缓冲，其他会话照常流式。
+2. **判定靠「本轮记录」，不靠解析正文**。工具执行时把本轮实际返回的来源按 `sessionId` 记一笔，过滤器只拿这笔记录对照正文，用完清掉。所以 `payload.toolCalls` 最好带「工具返回的来源标识」，不只是 `name` 和 `args`。
+3. **失败语义要分型**。`mode: 'repair' | 'gate'`：修复型（删链接、补出处）抛错/超时保留原文；门禁型（本插件这块）应当 fail closed，失败时换成固定的征询句。
+4. **多插件注册要定顺序**。按注册顺序串联，每个过滤器拿上一个的输出；建议声明 `before/after`，或至少把顺序写进文档。
+5. **`block` / `replace` 必须留痕**。原稿、替换后文本、理由都写进会话日志，否则无法复盘用户当时看到了什么。
+
+对本文档的影响：`mode` 与「来源标识」两条已并入上面的接口建议；「仅对 opt-in 会话缓冲」作为实现约束记录在此。钩子仍未提供；插件侧 2026-12-08 已撤掉「拦文件读取」的替代方案（`lib/ask-read.js` 删除），现在只做低分时不给正文。
